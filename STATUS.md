@@ -1,5 +1,33 @@
 # Meta Tutor — Status
 
+## (Jacob) RCA assistant 401ing app-wide: wrangler's own OAuth login had silently expired 3 days (2026-11-30)
+Jacob reported the persistent RCA assistant (`RcaAssistant.tsx`, `/api/rca-chat`) returning "Something
+went wrong" on every message. Root cause: `~/tools/sync-meta-tutor-token.sh` (the LaunchAgent that
+keeps the Cloudflare Worker's `ANTHROPIC_AUTH_TOKEN` secret fresh from Jacob's Keychain OAuth session,
+every 5 min) had been failing **every single run since 2026-11-27** — `wrangler`'s own CLI login
+session (`~/Library/Preferences/.wrangler/config/default.toml`) expired that day and doesn't
+auto-refresh in a non-interactive LaunchAgent context; it just errors asking for an interactive login.
+3 full days of silent failures (`launchctl list` showed last-exit-code 1) went uncaught until this
+screenshot — the Worker's `ANTHROPIC_AUTH_TOKEN` secret itself had gone stale (these tokens expire in
+~1-5hrs) long before that.
+
+**Fixed, durably, not just patched**: switched the Cloudflare Worker leg of
+`sync-meta-tutor-token.sh` to use the Cloudflare account's Global API Key
+(`~/projects/LessonDraft/.secrets/cf_global_api_key` — doesn't expire the way CLI OAuth sessions do,
+same key `LessonDraft/scripts/deploy-workers.sh` already relies on) instead of depending on anyone
+being interactively logged into `wrangler` on this Mac. Pushed a fresh token immediately (verified
+directly against `api.anthropic.com`, real 200), reloaded the LaunchAgent, confirmed a clean manual
+run end-to-end (`exit 0`, "Sync complete").
+
+**Same session, same root cause found affecting a second app**: Veritas ("Ask Aquinas") was down too —
+unrelated Vercel-account-pause bug, not this one, see `~/projects/veritas/STATUS.md` 2026-11-30 entry.
+Migrated it to its own Cloudflare Worker and it now needs the same ongoing token freshness, so this
+script gained a second, independent Worker leg (`veritas-workers`) right below the meta-tutor one —
+same ACCESS_TOKEN, same Global API Key, separate OK/alert so one app's Worker hiccup can't mask the
+other's result. The state-file gate that decides whether to skip re-syncing on the next 5-min run now
+requires **both** Workers to confirm, not just meta-tutor's — otherwise a "token unchanged" short
+circuit could silently stop retrying veritas-workers forever after just one transient failure.
+
 ## (Jacob) Guitar: reference-tone ear practice in the tuner (2026-11-21)
 Small follow-up: "add that so I can practice and hear it too as an option." Added
 `reference-tone.ts` — plays a clean sine-wave pitch through the speaker via a short-lived
