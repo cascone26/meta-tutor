@@ -1,5 +1,26 @@
 # Meta-Tutor Process Log
 
+## Trivia umbrella redesign merge — seventh manual `wrangler deploy` — 2026-12-01
+PR #42 (promote Trivia to a Hub umbrella, split into General Trivia + Harry Potter packs with
+their own theme, extract QuizRunner/DailyChallenge so both share one quiz engine) merged to
+`main`, deployed the same proven way: `npx opennextjs-cloudflare build` → `npx wrangler deploy
+--dry-run` (3.97MB gzip, same ballpark as prior deploys) → local `npx wrangler dev --port 8787`
+check (`/trivia`, `/trivia/general`, `/trivia/harry-potter`, `/veritas` all 302; `/login` 200) →
+real deploy (Worker Startup Time 16ms) → isolated `meta-tutor-workers.meta-tutor.workers.dev`
+preview check (clean) → real-domain sweep of `/`, `/veritas`, `/chess`, `/latin-lab`, `/trivia`,
+`/trivia/general`, `/trivia/harry-potter`, `/trivia/play`, `/trivia/harry-potter/play`,
+`/riemann`, `/guitar`, `/metaphysics`, `/cris`, `/login` — all clean, no regressions.
+
+Verified with real headless screenshots before shipping (dev-preview auth bypass via
+`scripts/mt-shot.mjs` + a one-off click-through script, both run against `npm run dev` and
+deleted after) — umbrella landing, general hub (12-category grid still excludes Harry Potter),
+Harry Potter hub (gold/maroon theme, Cinzel font, soft corner glow), both packs' quiz
+setup/question/answered states, Harry Potter Daily 5, reskinned Stats/Review, and the main Hub
+(confirms the Umbrella badge next to RCA/Veritas) — read directly, own eyes, before merging.
+
+**Reconfirms the standing gap**: still a one-time manual deploy per change, not wired into
+CI/cron, for this Worker.
+
 ## Harry Potter trivia merge — sixth manual `wrangler deploy` — 2026-12-01
 PR #41 (120-question Harry Potter trivia category) merged to `main`, deployed the same proven way:
 `npx opennextjs-cloudflare build` → `npx wrangler deploy --dry-run` (3.97MB gzip, same ballpark as
