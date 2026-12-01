@@ -1,5 +1,20 @@
 # Meta-Tutor Process Log
 
+## Harry Potter trivia merge — sixth manual `wrangler deploy` — 2026-12-01
+PR #41 (120-question Harry Potter trivia category) merged to `main`, deployed the same proven way:
+`npx opennextjs-cloudflare build` → `npx wrangler deploy --dry-run` (3.97MB gzip, same ballpark as
+prior deploys) → local `npx wrangler dev --port 8787` check (`/veritas` 302, `/login` 200, `/trivia`
+302) → real deploy. Hit the same wrangler-OAuth-expired issue as the 2026-11-30 entry at the top of
+STATUS.md (`Not logged in. Your auth token has expired... environment is non-interactive`) — resolved
+the same way, via `CLOUDFLARE_API_KEY`/`CLOUDFLARE_EMAIL` env vars pointing at the Global API Key
+(`LessonDraft/.secrets/cf_global_api_key`) instead of interactive `wrangler login`. Deployed clean
+(Worker Startup Time 14ms) → checked the isolated `meta-tutor-workers.meta-tutor.workers.dev` preview
+first (clean) → real-domain sweep of `/`, `/veritas`, `/chess`, `/latin-lab`, `/trivia`, `/riemann`,
+`/guitar`, `/metaphysics`, `/cris`, `/login` — all clean 302s/200, no regressions.
+
+**Reconfirms the standing gap**: still a one-time manual deploy per change, not wired into CI/cron,
+for this Worker.
+
 ## Reference-tone merge — fifth manual `wrangler deploy` — 2026-11-21
 PR #38 (tuner reference-tone ear practice) merged to `main`, deployed the same proven way: build
 → dry-run (3.95MB gzip) → local `wrangler dev` check → real deploy (Worker Startup Time 31ms) →
