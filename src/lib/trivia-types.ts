@@ -10,7 +10,8 @@ export type TriviaCategory =
   | "art"
   | "pop-culture"
   | "mythology"
-  | "presidents";
+  | "presidents"
+  | "harry-potter";
 
 export interface TriviaQuestion {
   id: string;
