@@ -16,6 +16,7 @@ export const TRIVIA_CATEGORIES: Record<
   "pop-culture": { label: "Pop Culture", color: "#f43f5e", icon: "⭐" },
   mythology: { label: "Mythology", color: "#6366f1", icon: "⚡" },
   presidents: { label: "Presidents & Politics", color: "#0ea5e9", icon: "🏛️" },
+  "harry-potter": { label: "Harry Potter", color: "#d4af37", icon: "🪄" },
 };
 
 export const ALL_TRIVIA_CATEGORIES = Object.keys(

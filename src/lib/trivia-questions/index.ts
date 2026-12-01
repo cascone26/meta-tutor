@@ -11,6 +11,7 @@ import { ART_QUESTIONS } from './art'
 import { POP_CULTURE_QUESTIONS } from './pop-culture'
 import { MYTHOLOGY_QUESTIONS } from './mythology'
 import { PRESIDENTS_QUESTIONS } from './presidents'
+import { HARRY_POTTER_QUESTIONS } from './harry-potter'
 
 export const QUESTION_BANK: TriviaQuestion[] = [
   ...GEOGRAPHY_QUESTIONS,
@@ -25,6 +26,7 @@ export const QUESTION_BANK: TriviaQuestion[] = [
   ...POP_CULTURE_QUESTIONS,
   ...MYTHOLOGY_QUESTIONS,
   ...PRESIDENTS_QUESTIONS,
+  ...HARRY_POTTER_QUESTIONS,
 ]
 
 export function getFullQuestionBank(): TriviaQuestion[] {
