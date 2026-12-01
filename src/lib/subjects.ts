@@ -42,6 +42,15 @@ export const umbrellas: Umbrella[] = [
     accentDark: "#d9a05c",
     status: "live",
   },
+  {
+    id: "trivia",
+    name: "Trivia",
+    tagline: "General Trivia (12 categories) + Harry Potter — spaced-repetition learning, daily challenges",
+    href: "/trivia",
+    accent: "#ec4899",
+    accentDark: "#f472b6",
+    status: "live",
+  },
 ];
 
 export const subjects: Subject[] = [
@@ -64,16 +73,6 @@ export const subjects: Subject[] = [
     accent: "#3f6b4f",
     accentDark: "#6fae82",
     bg: "#0f1a14",
-    status: "building",
-  },
-  {
-    id: "trivia",
-    name: "Trivia",
-    tagline: "12 categories, spaced-repetition learning, daily challenges",
-    href: "/trivia",
-    accent: "#ec4899",
-    accentDark: "#f472b6",
-    bg: "#1a0f1f",
     status: "building",
   },
   {

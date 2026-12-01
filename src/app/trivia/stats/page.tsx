@@ -10,8 +10,10 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import Link from "next/link";
 import { TriviaUserProgress, TriviaCategory } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES, ALL_TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
+import { generalPalette as p } from "@/components/trivia/palettes";
 
 export default function TriviaStatsPage() {
   // Initialize categoryStats with all categories
@@ -130,73 +132,45 @@ export default function TriviaStatsPage() {
   }
 
   return (
-    <div
-      className="min-h-screen"
-      style={{ background: "#1a0f1f", color: "#f3e8ff" }}
-    >
-      <div className="max-w-4xl mx-auto px-5 pt-8 pb-10 space-y-5">
-        <h1
-          className="text-2xl font-bold text-center"
-          style={{ color: "#f472b6" }}
-        >
-          Stats
-        </h1>
+    <div className={`min-h-screen ${p.pageBg}`}>
+      <div className="max-w-2xl mx-auto px-6 pt-8 pb-16 space-y-5">
+        <Link href="/trivia" className={`inline-block text-xs ${p.mutedText} hover:opacity-80 transition-opacity`}>
+          ← Trivia
+        </Link>
+
+        <h1 className={`text-2xl font-semibold text-center ${p.heading}`}>Stats</h1>
 
         {/* Overview */}
         <div className="grid grid-cols-2 gap-3">
           {[
-            {
-              value: progress.totalAnswered,
-              label: "Total Questions",
-              color: "#f3e8ff",
-            },
+            { value: progress.totalAnswered, label: "Total Questions", color: "" },
             {
               value: `${accuracy}%`,
               label: "Accuracy",
-              color:
-                accuracy >= 70 ? "#10b981" : accuracy >= 50 ? "#f59e0b" : "#ef4444",
+              color: accuracy >= 70 ? "#10b981" : accuracy >= 50 ? "#f59e0b" : "#ef4444",
             },
-            { value: progress.streak, label: "Current Streak", color: "#f3e8ff" },
-            { value: progress.level, label: "Level", color: "#f472b6" },
+            { value: progress.streak, label: "Current Streak", color: "" },
+            { value: progress.level, label: "Level", color: "" },
           ].map((stat, i) => (
-            <div
-              key={i}
-              className="rounded-lg p-4 text-center"
-              style={{
-                background: "#2d1845",
-                borderColor: "#6b21a8",
-                border: "1px solid",
-              }}
-            >
-              <p className="text-2xl font-bold" style={{ color: stat.color }}>
+            <div key={i} className={`rounded-2xl p-4 text-center ${p.cardBg} ${p.cardBorder}`}>
+              <p className={`text-2xl font-bold ${stat.color ? "" : p.heading}`} style={stat.color ? { color: stat.color } : undefined}>
                 {stat.value}
               </p>
-              <p className="text-xs mt-1" style={{ color: "#d8b4fe" }}>
-                {stat.label}
-              </p>
+              <p className={`text-xs mt-1 ${p.mutedText}`}>{stat.label}</p>
             </div>
           ))}
         </div>
 
         {/* Activity Chart */}
-        <div
-          className="rounded-lg p-4"
-          style={{
-            background: "#2d1845",
-            borderColor: "#6b21a8",
-            border: "1px solid",
-          }}
-        >
+        <div className={`rounded-2xl p-4 ${p.cardBg} ${p.cardBorder}`}>
           <div className="flex items-center justify-between mb-4">
-            <span className="text-xs uppercase tracking-widest" style={{ color: "#d8b4fe" }}>
-              Last 14 Days
-            </span>
+            <span className={`text-xs uppercase tracking-widest ${p.mutedText}`}>Last 14 Days</span>
           </div>
           <ResponsiveContainer width="100%" height={140}>
             <BarChart data={dailyData} barCategoryGap="15%">
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 9, fill: "#a78bfa" }}
+                tick={{ fontSize: 9, fill: "#e9b8e0" }}
                 tickLine={false}
                 axisLine={false}
                 interval={1}
@@ -205,26 +179,18 @@ export default function TriviaStatsPage() {
               <YAxis hide />
               <Tooltip
                 contentStyle={{
-                  background: "#1a0f1f",
-                  border: "1px solid #6b21a8",
-                  borderRadius: "8px",
+                  background: "#140a1f",
+                  border: "1px solid rgba(236,72,153,0.3)",
+                  borderRadius: "10px",
                   fontSize: "12px",
-                  color: "#f3e8ff",
+                  color: "#fdf4ff",
                 }}
               />
-              <Bar
-                dataKey="answered"
-                radius={[4, 4, 0, 0]}
-                maxBarSize={24}
-              >
+              <Bar dataKey="answered" radius={[4, 4, 0, 0]} maxBarSize={24}>
                 {dailyData.map((entry, i) => (
                   <Cell
                     key={i}
-                    fill={
-                      entry.answered === 0
-                        ? "#6b21a8"
-                        : getBarColor(entry.accuracy)
-                    }
+                    fill={entry.answered === 0 ? "#6b21a8" : getBarColor(entry.accuracy)}
                     opacity={entry.answered === 0 ? 0.3 : 1}
                   />
                 ))}
@@ -234,17 +200,8 @@ export default function TriviaStatsPage() {
         </div>
 
         {/* Category Breakdown */}
-        <div
-          className="rounded-lg p-4"
-          style={{
-            background: "#2d1845",
-            borderColor: "#6b21a8",
-            border: "1px solid",
-          }}
-        >
-          <span className="text-xs uppercase tracking-widest" style={{ color: "#d8b4fe" }}>
-            Categories
-          </span>
+        <div className={`rounded-2xl p-4 ${p.cardBg} ${p.cardBorder}`}>
+          <span className={`text-xs uppercase tracking-widest ${p.mutedText}`}>Categories</span>
           <div className="space-y-3 mt-4">
             {categoryData.map((cat) => (
               <div key={cat.key}>
@@ -258,9 +215,7 @@ export default function TriviaStatsPage() {
                         {cat.accuracy}%
                       </span>
                     ) : (
-                      <span className="text-xs" style={{ color: "#a78bfa" }}>
-                        —
-                      </span>
+                      <span className={`text-xs ${p.mutedText}`}>—</span>
                     )}
                   </div>
                 </div>
@@ -273,9 +228,7 @@ export default function TriviaStatsPage() {
                     }}
                   />
                 </div>
-                <div className="text-xs mt-1" style={{ color: "#a78bfa" }}>
-                  {cat.answered || 0} answered
-                </div>
+                <div className={`text-xs mt-1 ${p.mutedText}`}>{cat.answered || 0} answered</div>
               </div>
             ))}
           </div>

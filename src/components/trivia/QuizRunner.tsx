@@ -1,0 +1,265 @@
+"use client";
+
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import {
+  TriviaQuestion,
+  XP_BY_DIFFICULTY,
+  QUIZ_SIZES,
+  TIMER_OPTIONS,
+} from "@/lib/trivia-types";
+import { TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
+import { getRandomQuestions, getCategoryCounts } from "@/lib/trivia-questions";
+import { TriviaPalette } from "./palettes";
+
+export interface QuizRunnerProps {
+  palette: TriviaPalette;
+  title: string;
+  homeHref: string;
+  /** Fixed to a single category (e.g. "harry-potter") — ignores the ?category= query param. */
+  lockedCategory?: string;
+  /** Categories to leave out of the pool when the resolved category is "all". */
+  excludeCategoriesForAll?: string[];
+}
+
+function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCategoriesForAll = [] }: QuizRunnerProps) {
+  const searchParams = useSearchParams();
+  const category = lockedCategory || searchParams.get("category") || "all";
+
+  const [questions, setQuestions] = useState<TriviaQuestion[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [sessionCorrect, setSessionCorrect] = useState(0);
+  const [sessionXP, setSessionXP] = useState(0);
+  const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
+  const [quizSize, setQuizSize] = useState(10);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, { total: number; available: number }>>({});
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCategoryCounts(getCategoryCounts(excludeCategoriesForAll));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const startQuiz = useCallback(() => {
+    const qs = getRandomQuestions(quizSize, category, [], category === "all" ? excludeCategoriesForAll : []);
+    setQuestions(qs);
+    setCurrentIndex(0);
+    setSessionCorrect(0);
+    setSessionXP(0);
+    setSelectedOption(null);
+    setPhase("playing");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizSize, category]);
+
+  function handleAnswer(option: string) {
+    if (selectedOption) return;
+    setSelectedOption(option);
+  }
+
+  function handleNext() {
+    if (!selectedOption || currentIndex >= questions.length) return;
+
+    const q = questions[currentIndex];
+    const correct = selectedOption === q.answer;
+    const xp = XP_BY_DIFFICULTY[q.difficulty];
+
+    setSessionXP((prev) => prev + (correct ? xp.correct : xp.wrong));
+    if (correct) setSessionCorrect((prev) => prev + 1);
+
+    if (currentIndex + 1 >= questions.length) {
+      setPhase("results");
+    } else {
+      setCurrentIndex((prev) => prev + 1);
+      setSelectedOption(null);
+    }
+  }
+
+  const catLabel = lockedCategory ? TRIVIA_CATEGORIES[lockedCategory as keyof typeof TRIVIA_CATEGORIES] : null;
+
+  if (phase === "setup") {
+    return (
+      <div className={`min-h-screen ${palette.pageBg} ${palette.font || ""}`}>
+        <div className="max-w-xl mx-auto px-6 pt-10 pb-16 space-y-6">
+          <Link href={homeHref} className={`inline-block text-xs ${palette.mutedText} hover:opacity-80 transition-opacity`}>
+            ← {title}
+          </Link>
+
+          <div className="text-center space-y-2">
+            {catLabel && <div className="text-3xl">{catLabel.icon}</div>}
+            <h1 className={`text-3xl font-semibold ${palette.heading}`}>Choose Mode</h1>
+            <p className={`text-sm ${palette.mutedText}`}>
+              {catLabel ? catLabel.label : "Mixed categories"}
+            </p>
+          </div>
+
+          <div className={`rounded-2xl p-5 ${palette.cardBg} ${palette.cardBorder}`}>
+            <span className={`text-xs uppercase tracking-widest ${palette.mutedText}`}>Questions</span>
+            <div className="flex gap-2 mt-3">
+              {QUIZ_SIZES.map((size) => (
+                <button
+                  key={size}
+                  onClick={() => setQuizSize(size)}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    quizSize === size ? palette.chipActiveBg : palette.chipInactiveBorder
+                  }`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={`rounded-2xl p-5 ${palette.cardBg} ${palette.cardBorder}`}>
+            <span className={`text-xs uppercase tracking-widest ${palette.mutedText}`}>Timer</span>
+            <div className="flex gap-2 mt-3">
+              {TIMER_OPTIONS.map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTimerSeconds(t)}
+                  className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                    timerSeconds === t ? palette.chipActiveBg : palette.chipInactiveBorder
+                  }`}
+                >
+                  {t === 0 ? "Off" : `${t}s`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            onClick={startQuiz}
+            className={`w-full rounded-2xl p-6 text-left font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-lg block">Start Quiz</span>
+                <span className="text-sm opacity-70 block mt-1">
+                  {quizSize} questions{timerSeconds > 0 ? ` — ${timerSeconds}s timer` : ""}
+                </span>
+              </div>
+              <span className="text-xs opacity-70">{categoryCounts[category]?.total || 0} total</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "playing" && currentIndex < questions.length) {
+    const q = questions[currentIndex];
+    const qCatInfo = TRIVIA_CATEGORIES[q.category];
+
+    return (
+      <div className={`min-h-screen flex flex-col ${palette.pageBg} ${palette.font || ""}`}>
+        <div className={`h-1 w-full overflow-hidden ${palette.progressTrack}`}>
+          <div
+            className={`h-full transition-all ${palette.progressFill}`}
+            style={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }}
+          />
+        </div>
+
+        <div className="flex-1 flex flex-col justify-center px-6 py-10">
+          <div className="max-w-2xl mx-auto w-full">
+            <div className="mb-8">
+              <div className="text-xs uppercase tracking-widest mb-3" style={{ color: qCatInfo.color }}>
+                {qCatInfo.icon} {qCatInfo.label} — {q.difficulty}
+              </div>
+              <h2 className="text-2xl font-semibold mb-2 leading-snug">{q.question}</h2>
+              <div className={`text-sm ${palette.mutedText}`}>
+                {currentIndex + 1} of {questions.length}
+              </div>
+            </div>
+
+            <div className="space-y-3 mb-8">
+              {q.options.map((option) => {
+                const isSelected = selectedOption === option;
+                const isCorrect = option === q.answer;
+                const showResult = selectedOption !== null;
+
+                let cls = `${palette.optionBg} ${palette.optionBorder}`;
+                if (showResult) {
+                  if (isCorrect) cls = `${palette.optionCorrectBg} border ${palette.optionCorrectBorder}`;
+                  else if (isSelected && !isCorrect) cls = `${palette.optionWrongBg} border ${palette.optionWrongBorder}`;
+                }
+
+                return (
+                  <button
+                    key={option}
+                    onClick={() => handleAnswer(option)}
+                    disabled={selectedOption !== null}
+                    className={`w-full p-4 rounded-xl text-left transition-all font-medium disabled:cursor-default ${cls}`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedOption && (
+              <div className={`rounded-xl p-4 mb-6 ${palette.cardBg} ${palette.cardBorder}`}>
+                <p className={`text-sm ${palette.mutedText}`}>{q.explanation}</p>
+              </div>
+            )}
+
+            {selectedOption && (
+              <button
+                onClick={handleNext}
+                className={`w-full py-3 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}
+              >
+                Next {currentIndex + 1 === questions.length ? "→ Results" : "→"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "results") {
+    const accuracy = Math.round((sessionCorrect / questions.length) * 100);
+
+    return (
+      <div className={`min-h-screen flex flex-col justify-center ${palette.pageBg} ${palette.font || ""}`}>
+        <div className="max-w-xl mx-auto w-full px-6 text-center space-y-6">
+          <div>
+            <div className={`text-5xl font-bold mb-2 ${palette.heading}`}>
+              {sessionCorrect}/{questions.length}
+            </div>
+            <div className={`text-sm ${palette.mutedText}`}>{accuracy}% Correct</div>
+          </div>
+
+          <div className={`rounded-2xl p-5 ${palette.cardBg} ${palette.cardBorder}`}>
+            <div className={`text-3xl font-bold ${palette.heading}`}>+{sessionXP} XP</div>
+          </div>
+
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => setPhase("setup")}
+              className={`py-3 px-6 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}
+            >
+              Play Again
+            </button>
+            <Link
+              href={homeHref}
+              className={`py-3 px-6 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.secondaryBtn}`}
+            >
+              Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export default function QuizRunner(props: QuizRunnerProps) {
+  return (
+    <Suspense fallback={<div className={`min-h-screen ${props.palette.pageBg}`} />}>
+      <RunnerContent {...props} />
+    </Suspense>
+  );
+}
