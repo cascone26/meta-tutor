@@ -39,9 +39,18 @@ export function getQuestionsByCategory(category: string): TriviaQuestion[] {
   return bank.filter(q => q.category === category)
 }
 
-export function getRandomQuestions(count: number, category: string = 'all', excludeIds: string[] = []): TriviaQuestion[] {
+// Themed packs (currently just Harry Potter) get their own home under /trivia and are
+// kept out of the General pack's "all categories" mix so the two packs stay separate.
+export const GENERAL_EXCLUDED_CATEGORIES = ['harry-potter']
+
+export function getGeneralQuestionBank(): TriviaQuestion[] {
+  return getFullQuestionBank().filter(q => !GENERAL_EXCLUDED_CATEGORIES.includes(q.category))
+}
+
+export function getRandomQuestions(count: number, category: string = 'all', excludeIds: string[] = [], excludeCategories: string[] = []): TriviaQuestion[] {
   const bank = getFullQuestionBank()
   let pool = category === 'all' ? [...bank] : bank.filter(q => q.category === category)
+  if (category === 'all' && excludeCategories.length) pool = pool.filter(q => !excludeCategories.includes(q.category))
   pool = pool.filter(q => !excludeIds.includes(q.id))
 
   for (let i = pool.length - 1; i > 0; i--) {
@@ -52,8 +61,8 @@ export function getRandomQuestions(count: number, category: string = 'all', excl
   return pool.slice(0, count)
 }
 
-export function getCategoryCounts(): Record<string, { total: number; available: number }> {
-  const bank = getFullQuestionBank()
+export function getCategoryCounts(excludeCategories: string[] = []): Record<string, { total: number; available: number }> {
+  const bank = getFullQuestionBank().filter(q => !excludeCategories.includes(q.category))
   const counts: Record<string, { total: number; available: number }> = {}
   counts['all'] = { total: bank.length, available: bank.length }
   const categories = new Set(bank.map(q => q.category))

@@ -2,35 +2,57 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ALL_TRIVIA_CATEGORIES, TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
-import { TriviaUserProgress, TriviaCategory } from "@/lib/trivia-types";
 
-export default function TriviaPage() {
-  const [progress, setProgress] = useState<TriviaUserProgress | null>(null);
+interface PackStats {
+  answered: number;
+  correct: number;
+}
+
+const PACKS = [
+  {
+    id: "general",
+    name: "General Trivia",
+    tagline: "12 categories — geography, history, science, mythology, and more",
+    href: "/trivia/general",
+    icon: "🧠",
+    accent: "#ec4899",
+    accentDark: "#f472b6",
+    category: null, // combined across every non-themed category
+  },
+  {
+    id: "harry-potter",
+    name: "Harry Potter",
+    tagline: "120 deep-cut questions. Real canon, not “name the four houses.”",
+    href: "/trivia/harry-potter",
+    icon: "🪄",
+    accent: "#d4af37",
+    accentDark: "#e8c97a",
+    category: "harry-potter",
+  },
+];
+
+export default function TriviaUmbrellaPage() {
+  const [stats, setStats] = useState<{ total: PackStats; hp: PackStats }>({
+    total: { answered: 0, correct: 0 },
+    hp: { answered: 0, correct: 0 },
+  });
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const loadProgress = async () => {
+    const load = async () => {
       try {
         const res = await fetch("/api/trivia-progress");
         if (res.ok) {
           const data = await res.json();
-          // Initialize categoryStats with all categories
-          const categoryStats: Record<TriviaCategory, { answered: number; correct: number }> = {} as Record<TriviaCategory, { answered: number; correct: number }>;
-          ALL_TRIVIA_CATEGORIES.forEach((cat) => {
-            categoryStats[cat] = { answered: 0, correct: 0 };
-          });
-
-          setProgress({
-            totalAnswered: data.progress.total_answered || 0,
-            totalCorrect: data.progress.total_correct || 0,
-            streak: data.progress.streak || 0,
-            longestStreak: data.progress.longest_streak || 0,
-            lastPlayedDate: data.progress.last_played_date,
-            level: data.progress.level || 1,
-            xp: data.progress.xp || 0,
-            categoryStats,
-            dailyStats: {},
+          const hpRow = (data.categoryStats || []).find(
+            (s: { category: string }) => s.category === "harry-potter"
+          );
+          setStats({
+            total: {
+              answered: data.progress?.total_answered || 0,
+              correct: data.progress?.total_correct || 0,
+            },
+            hp: hpRow ? { answered: hpRow.answered, correct: hpRow.correct } : { answered: 0, correct: 0 },
           });
         }
       } catch (e) {
@@ -38,141 +60,107 @@ export default function TriviaPage() {
       }
       setMounted(true);
     };
-
-    loadProgress();
+    load();
   }, []);
 
-  if (!mounted) return null;
-
-  const accuracy =
-    progress && progress.totalAnswered > 0
-      ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
-      : 0;
+  const generalAnswered = stats.total.answered - stats.hp.answered;
 
   return (
     <div
-      className="min-h-screen"
-      style={{ background: "#1a0f1f", color: "#f3e8ff" }}
+      className="min-h-screen text-fuchsia-50"
+      style={{
+        background:
+          "radial-gradient(ellipse 110% 70% at 50% -10%, rgba(236,72,153,0.14), transparent 60%), linear-gradient(180deg, #120a1c 0%, #0b0712 100%)",
+      }}
     >
-      <div className="max-w-4xl mx-auto px-5 pt-8 pb-10">
-        {/* Header */}
+      <div className="max-w-2xl mx-auto px-6 pt-10 pb-16">
+        <Link href="/" className="inline-block text-xs text-fuchsia-200/50 hover:text-fuchsia-200/80 transition-colors mb-6">
+          ← Hub
+        </Link>
+
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Trivia</h1>
-          <p
-            className="text-sm"
-            style={{ color: "#d8b4fe" }}
-          >
-            12 categories, spaced-repetition learning, daily 5 challenge
+          <h1 className="text-3xl font-semibold text-fuchsia-300">Trivia</h1>
+          <p className="text-sm mt-1 text-fuchsia-200/60">
+            Two packs, one progress tracker — spaced-repetition review and daily challenges across both.
           </p>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-8">
-          <div
-            className="rounded-lg p-4 text-center"
-            style={{ background: "#2d1845", borderColor: "#6b21a8", border: "1px solid" }}
-          >
-            <p className="text-2xl font-bold" style={{ color: "#f472b6" }}>
-              {progress?.totalAnswered || 0}
-            </p>
-            <p className="text-xs mt-1" style={{ color: "#d8b4fe" }}>
-              Questions Answered
-            </p>
+        {mounted && (
+          <div className="grid grid-cols-3 gap-3 mb-8">
+            <div className="rounded-2xl p-4 text-center bg-white/[0.04] backdrop-blur-xl border border-fuchsia-500/20">
+              <p className="text-2xl font-bold text-fuchsia-300">{stats.total.answered}</p>
+              <p className="text-xs mt-1 text-fuchsia-200/60">Answered</p>
+            </div>
+            <div className="rounded-2xl p-4 text-center bg-white/[0.04] backdrop-blur-xl border border-fuchsia-500/20">
+              <p className="text-2xl font-bold text-fuchsia-300">
+                {stats.total.answered > 0 ? Math.round((stats.total.correct / stats.total.answered) * 100) : 0}%
+              </p>
+              <p className="text-xs mt-1 text-fuchsia-200/60">Accuracy</p>
+            </div>
+            <div className="rounded-2xl p-4 text-center bg-white/[0.04] backdrop-blur-xl border border-fuchsia-500/20">
+              <p className="text-2xl font-bold text-fuchsia-300">{stats.hp.answered}</p>
+              <p className="text-xs mt-1 text-fuchsia-200/60">⚡ HP Answered</p>
+            </div>
           </div>
-          <div
-            className="rounded-lg p-4 text-center"
-            style={{ background: "#2d1845", borderColor: "#6b21a8", border: "1px solid" }}
-          >
-            <p className="text-2xl font-bold" style={{ color: "#f472b6" }}>
-              {accuracy}%
-            </p>
-            <p className="text-xs mt-1" style={{ color: "#d8b4fe" }}>
-              Accuracy
-            </p>
-          </div>
-          <div
-            className="rounded-lg p-4 text-center"
-            style={{ background: "#2d1845", borderColor: "#6b21a8", border: "1px solid" }}
-          >
-            <p className="text-2xl font-bold" style={{ color: "#f472b6" }}>
-              {progress?.streak || 0}
-            </p>
-            <p className="text-xs mt-1" style={{ color: "#d8b4fe" }}>
-              Current Streak
-            </p>
-          </div>
-          <div
-            className="rounded-lg p-4 text-center"
-            style={{ background: "#2d1845", borderColor: "#6b21a8", border: "1px solid" }}
-          >
-            <p className="text-2xl font-bold" style={{ color: "#f472b6" }}>
-              {progress?.level || 1}
-            </p>
-            <p className="text-xs mt-1" style={{ color: "#d8b4fe" }}>
-              Level
-            </p>
-          </div>
+        )}
+
+        <div className="grid gap-4 mb-8">
+          {PACKS.map((pack, i) => (
+            <Link
+              key={pack.id}
+              href={pack.href}
+              className="group relative flex items-center justify-between rounded-2xl px-6 py-6 transition-all duration-300 hover:-translate-y-1"
+              style={{
+                background: `linear-gradient(135deg, ${pack.accent}22 0%, rgba(255,255,255,0.03) 100%)`,
+                border: `1px solid ${pack.accent}55`,
+                backdropFilter: "blur(16px)",
+                animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
+                animationDelay: `${140 + i * 100}ms`,
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `0 16px 48px -12px ${pack.accent}55`)}
+              onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "none")}
+            >
+              <div className="flex items-center gap-4">
+                <span className="text-3xl shrink-0">{pack.icon}</span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-lg">{pack.name}</span>
+                  </div>
+                  <p className="text-xs mt-1 max-w-sm" style={{ color: `${pack.accentDark}cc` }}>
+                    {pack.tagline}
+                  </p>
+                  {mounted && (
+                    <p className="text-[11px] mt-2 opacity-60">
+                      {pack.id === "harry-potter"
+                        ? `${stats.hp.answered} answered`
+                        : `${Math.max(generalAnswered, 0)} answered`}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <span
+                className="text-lg transition-transform duration-300 group-hover:translate-x-1"
+                style={{ color: pack.accentDark }}
+              >
+                →
+              </span>
+            </Link>
+          ))}
         </div>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-3 mb-8">
-          <Link
-            href="/trivia/play"
-            className="rounded-lg p-4 text-center font-semibold transition-opacity hover:opacity-90"
-            style={{ background: "#f472b6", color: "#1a0f1f" }}
-          >
-            Play Quiz
-          </Link>
+        <div className="grid grid-cols-2 gap-3">
           <Link
             href="/trivia/review"
-            className="rounded-lg p-4 text-center font-semibold transition-opacity hover:opacity-90"
-            style={{ background: "#6b21a8", color: "#f3e8ff", border: "1px solid #f472b6" }}
+            className="rounded-xl p-3 text-center text-sm font-medium transition-all hover:-translate-y-0.5 bg-white/[0.04] border border-fuchsia-400/20 hover:bg-white/[0.07]"
           >
             Review Deck
           </Link>
           <Link
-            href="/trivia/daily"
-            className="rounded-lg p-4 text-center font-semibold transition-opacity hover:opacity-90"
-            style={{ background: "#6b21a8", color: "#f3e8ff", border: "1px solid #f472b6" }}
-          >
-            Daily 5
-          </Link>
-          <Link
             href="/trivia/stats"
-            className="rounded-lg p-4 text-center font-semibold transition-opacity hover:opacity-90"
-            style={{ background: "#6b21a8", color: "#f3e8ff", border: "1px solid #f472b6" }}
+            className="rounded-xl p-3 text-center text-sm font-medium transition-all hover:-translate-y-0.5 bg-white/[0.04] border border-fuchsia-400/20 hover:bg-white/[0.07]"
           >
-            Stats
+            Full Stats
           </Link>
-        </div>
-
-        {/* Categories */}
-        <div className="mb-8">
-          <h2
-            className="text-sm font-semibold mb-3 uppercase tracking-wider"
-            style={{ color: "#d8b4fe" }}
-          >
-            Categories
-          </h2>
-          <div className="grid grid-cols-2 gap-2">
-            {ALL_TRIVIA_CATEGORIES.map((cat) => {
-              const catInfo = TRIVIA_CATEGORIES[cat];
-              return (
-                <Link
-                  key={cat}
-                  href={`/trivia/play?category=${cat}`}
-                  className="rounded-lg p-3 text-center text-sm font-medium transition-opacity hover:opacity-90"
-                  style={{
-                    background: "#2d1845",
-                    color: catInfo.color,
-                    border: `1px solid ${catInfo.color}33`,
-                  }}
-                >
-                  {catInfo.icon} {catInfo.label}
-                </Link>
-              );
-            })}
-          </div>
         </div>
       </div>
     </div>
