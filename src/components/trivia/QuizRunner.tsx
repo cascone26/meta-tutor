@@ -10,7 +10,7 @@ import {
   TIMER_OPTIONS,
 } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
-import { getRandomQuestions, getCategoryCounts } from "@/lib/trivia-questions";
+import { getRandomQuestions, getCategoryCounts, shuffleArray } from "@/lib/trivia-questions";
 import { TriviaPalette } from "./palettes";
 
 export interface QuizRunnerProps {
@@ -44,7 +44,9 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
 
   const startQuiz = useCallback(() => {
     const qs = getRandomQuestions(quizSize, category, [], category === "all" ? excludeCategoriesForAll : []);
-    setQuestions(qs);
+    // Every bank stores the correct answer as options[0] — shuffle per-question so it isn't
+    // always the first button on screen.
+    setQuestions(qs.map((q) => ({ ...q, options: shuffleArray(q.options) })));
     setCurrentIndex(0);
     setSessionCorrect(0);
     setSessionXP(0);

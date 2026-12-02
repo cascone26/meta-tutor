@@ -29,12 +29,56 @@ const PACKS = [
     accentDark: "#e8c97a",
     category: "harry-potter",
   },
+  {
+    id: "fantastic-beasts",
+    name: "Fantastic Beasts",
+    tagline: "Newt's case, the Obscurus, and the Grindelwald years.",
+    href: "/trivia/fantastic-beasts",
+    icon: "🧳",
+    accent: "#0d9488",
+    accentDark: "#2dd4bf",
+    category: "fantastic-beasts",
+  },
+  {
+    id: "cursed-child",
+    name: "Cursed Child",
+    tagline: "19 years later. A stolen Time-Turner and the eighth story.",
+    href: "/trivia/cursed-child",
+    icon: "⏳",
+    accent: "#6366f1",
+    accentDark: "#a5b4fc",
+    category: "cursed-child",
+  },
+  {
+    id: "hp-behind-scenes",
+    name: "Behind the Scenes",
+    tagline: "Casting near-misses, real filming locations, budgets, box office.",
+    href: "/trivia/hp-behind-scenes",
+    icon: "🎬",
+    accent: "#64748b",
+    accentDark: "#cbd5e1",
+    category: "hp-behind-scenes",
+  },
+  {
+    id: "jk-rowling",
+    name: "J.K. Rowling & Beyond",
+    tagline: "The writing story, Robert Galbraith, Lumos, and life after Hogwarts.",
+    href: "/trivia/jk-rowling",
+    icon: "🖋️",
+    accent: "#15803d",
+    accentDark: "#4ade80",
+    category: "jk-rowling",
+  },
 ];
 
+// Every themed (non-general) pack id doubles as its TriviaCategory — used to drive the
+// per-pack "answered" readout below without hardcoding one special case per pack.
+const THEMED_PACK_IDS = PACKS.filter((p) => p.category).map((p) => p.category as string);
+
 export default function TriviaUmbrellaPage() {
-  const [stats, setStats] = useState<{ total: PackStats; hp: PackStats }>({
+  const [stats, setStats] = useState<{ total: PackStats; byCategory: Record<string, PackStats> }>({
     total: { answered: 0, correct: 0 },
-    hp: { answered: 0, correct: 0 },
+    byCategory: {},
   });
   const [mounted, setMounted] = useState(false);
 
@@ -44,15 +88,17 @@ export default function TriviaUmbrellaPage() {
         const res = await fetch("/api/trivia-progress");
         if (res.ok) {
           const data = await res.json();
-          const hpRow = (data.categoryStats || []).find(
-            (s: { category: string }) => s.category === "harry-potter"
-          );
+          const byCategory: Record<string, PackStats> = {};
+          THEMED_PACK_IDS.forEach((cat) => {
+            const row = (data.categoryStats || []).find((s: { category: string }) => s.category === cat);
+            byCategory[cat] = row ? { answered: row.answered, correct: row.correct } : { answered: 0, correct: 0 };
+          });
           setStats({
             total: {
               answered: data.progress?.total_answered || 0,
               correct: data.progress?.total_correct || 0,
             },
-            hp: hpRow ? { answered: hpRow.answered, correct: hpRow.correct } : { answered: 0, correct: 0 },
+            byCategory,
           });
         }
       } catch (e) {
@@ -63,7 +109,8 @@ export default function TriviaUmbrellaPage() {
     load();
   }, []);
 
-  const generalAnswered = stats.total.answered - stats.hp.answered;
+  const themedAnswered = THEMED_PACK_IDS.reduce((sum, cat) => sum + (stats.byCategory[cat]?.answered || 0), 0);
+  const generalAnswered = Math.max(stats.total.answered - themedAnswered, 0);
 
   return (
     <div
@@ -81,8 +128,14 @@ export default function TriviaUmbrellaPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-semibold text-fuchsia-300">Trivia</h1>
           <p className="text-sm mt-1 text-fuchsia-200/60">
-            Two packs, one progress tracker — spaced-repetition review and daily challenges across both.
+            Six packs, one progress tracker — spaced-repetition review and daily challenges across all of them.
           </p>
+          <Link
+            href="/trivia/wizarding-world"
+            className="inline-block text-xs mt-2 text-amber-300/80 hover:text-amber-200 transition-colors"
+          >
+            🔗 Public link to send people — no login needed →
+          </Link>
         </div>
 
         {mounted && (
@@ -98,8 +151,8 @@ export default function TriviaUmbrellaPage() {
               <p className="text-xs mt-1 text-fuchsia-200/60">Accuracy</p>
             </div>
             <div className="rounded-2xl p-4 text-center bg-white/[0.04] backdrop-blur-xl border border-fuchsia-500/20">
-              <p className="text-2xl font-bold text-fuchsia-300">{stats.hp.answered}</p>
-              <p className="text-xs mt-1 text-fuchsia-200/60">⚡ HP Answered</p>
+              <p className="text-2xl font-bold text-fuchsia-300">{themedAnswered}</p>
+              <p className="text-xs mt-1 text-fuchsia-200/60">⚡ Wizarding World</p>
             </div>
           </div>
         )}
@@ -131,9 +184,9 @@ export default function TriviaUmbrellaPage() {
                   </p>
                   {mounted && (
                     <p className="text-[11px] mt-2 opacity-60">
-                      {pack.id === "harry-potter"
-                        ? `${stats.hp.answered} answered`
-                        : `${Math.max(generalAnswered, 0)} answered`}
+                      {pack.category
+                        ? `${stats.byCategory[pack.category]?.answered || 0} answered`
+                        : `${generalAnswered} answered`}
                     </p>
                   )}
                 </div>

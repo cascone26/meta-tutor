@@ -12,6 +12,10 @@ import { POP_CULTURE_QUESTIONS } from './pop-culture'
 import { MYTHOLOGY_QUESTIONS } from './mythology'
 import { PRESIDENTS_QUESTIONS } from './presidents'
 import { HARRY_POTTER_QUESTIONS } from './harry-potter'
+import { FANTASTIC_BEASTS_QUESTIONS } from './fantastic-beasts'
+import { CURSED_CHILD_QUESTIONS } from './cursed-child'
+import { HP_BEHIND_SCENES_QUESTIONS } from './hp-behind-scenes'
+import { JK_ROWLING_QUESTIONS } from './jk-rowling'
 
 export const QUESTION_BANK: TriviaQuestion[] = [
   ...GEOGRAPHY_QUESTIONS,
@@ -27,6 +31,10 @@ export const QUESTION_BANK: TriviaQuestion[] = [
   ...MYTHOLOGY_QUESTIONS,
   ...PRESIDENTS_QUESTIONS,
   ...HARRY_POTTER_QUESTIONS,
+  ...FANTASTIC_BEASTS_QUESTIONS,
+  ...CURSED_CHILD_QUESTIONS,
+  ...HP_BEHIND_SCENES_QUESTIONS,
+  ...JK_ROWLING_QUESTIONS,
 ]
 
 export function getFullQuestionBank(): TriviaQuestion[] {
@@ -41,7 +49,7 @@ export function getQuestionsByCategory(category: string): TriviaQuestion[] {
 
 // Themed packs (currently just Harry Potter) get their own home under /trivia and are
 // kept out of the General pack's "all categories" mix so the two packs stay separate.
-export const GENERAL_EXCLUDED_CATEGORIES = ['harry-potter']
+export const GENERAL_EXCLUDED_CATEGORIES = ['harry-potter', 'fantastic-beasts', 'cursed-child', 'hp-behind-scenes', 'jk-rowling']
 
 export function getGeneralQuestionBank(): TriviaQuestion[] {
   return getFullQuestionBank().filter(q => !GENERAL_EXCLUDED_CATEGORIES.includes(q.category))

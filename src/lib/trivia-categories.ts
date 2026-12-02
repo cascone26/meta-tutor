@@ -17,6 +17,10 @@ export const TRIVIA_CATEGORIES: Record<
   mythology: { label: "Mythology", color: "#6366f1", icon: "⚡" },
   presidents: { label: "Presidents & Politics", color: "#0ea5e9", icon: "🏛️" },
   "harry-potter": { label: "Harry Potter", color: "#d4af37", icon: "🪄" },
+  "fantastic-beasts": { label: "Fantastic Beasts", color: "#0d9488", icon: "🧳" },
+  "cursed-child": { label: "Cursed Child", color: "#6366f1", icon: "⏳" },
+  "hp-behind-scenes": { label: "Wizarding World: Behind the Scenes", color: "#64748b", icon: "🎬" },
+  "jk-rowling": { label: "J.K. Rowling & Beyond", color: "#15803d", icon: "🖋️" },
 };
 
 export const ALL_TRIVIA_CATEGORIES = Object.keys(

@@ -11,7 +11,11 @@ export type TriviaCategory =
   | "pop-culture"
   | "mythology"
   | "presidents"
-  | "harry-potter";
+  | "harry-potter"
+  | "fantastic-beasts"
+  | "cursed-child"
+  | "hp-behind-scenes"
+  | "jk-rowling";
 
 export interface TriviaQuestion {
   id: string;
