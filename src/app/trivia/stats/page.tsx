@@ -56,6 +56,11 @@ export default function TriviaStatsPage() {
             }
           );
 
+          const dailyStats: Record<string, { answered: number; correct: number }> = {};
+          (data.dailyStats || []).forEach((stat: { date: string; answered: number; correct: number }) => {
+            dailyStats[stat.date] = { answered: stat.answered, correct: stat.correct };
+          });
+
           setProgress({
             totalAnswered: data.progress.total_answered || 0,
             totalCorrect: data.progress.total_correct || 0,
@@ -63,7 +68,7 @@ export default function TriviaStatsPage() {
             longestStreak: data.progress.longest_streak || 0,
             lastPlayedDate: data.progress.last_played_date,
             categoryStats,
-            dailyStats: {},
+            dailyStats,
             level: data.progress.level || 1,
             xp: data.progress.xp || 0,
           });
@@ -99,11 +104,12 @@ export default function TriviaStatsPage() {
       month: "short",
       day: "numeric",
     });
+    const day = progress.dailyStats[dateStr];
     dailyData.push({
       date: dateStr,
       label,
-      answered: Math.floor(Math.random() * 50), // placeholder
-      accuracy: Math.floor(Math.random() * 100),
+      answered: day?.answered || 0,
+      accuracy: day && day.answered > 0 ? Math.round((day.correct / day.answered) * 100) : 0,
     });
   }
 

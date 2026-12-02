@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
 import { getRandomQuestions, getCategoryCounts, shuffleArray } from "@/lib/trivia-questions";
+import { syncTriviaSession, SessionBreakdownEntry } from "@/lib/trivia-sync";
 import { TriviaPalette } from "./palettes";
 
 export interface QuizRunnerProps {
@@ -36,6 +37,8 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, { total: number; available: number }>>({});
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
+  const syncedRef = useRef(false);
 
   useEffect(() => {
     setCategoryCounts(getCategoryCounts(excludeCategoriesForAll));
@@ -50,8 +53,10 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
     setCurrentIndex(0);
     setSessionCorrect(0);
     setSessionXP(0);
+    setSessionBreakdown({});
     setSelectedOption(null);
     setPhase("playing");
+    syncedRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizSize, category]);
 
@@ -69,6 +74,13 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
 
     setSessionXP((prev) => prev + (correct ? xp.correct : xp.wrong));
     if (correct) setSessionCorrect((prev) => prev + 1);
+    setSessionBreakdown((prev) => {
+      const existing = prev[q.category] || { answered: 0, correct: 0 };
+      return {
+        ...prev,
+        [q.category]: { answered: existing.answered + 1, correct: existing.correct + (correct ? 1 : 0) },
+      };
+    });
 
     if (currentIndex + 1 >= questions.length) {
       setPhase("results");
@@ -77,6 +89,16 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
       setSelectedOption(null);
     }
   }
+
+  useEffect(() => {
+    if (phase !== "results" || syncedRef.current) return;
+    syncedRef.current = true;
+    const breakdown: SessionBreakdownEntry[] = Object.entries(sessionBreakdown).map(([category, v]) => ({
+      category,
+      ...v,
+    }));
+    syncTriviaSession({ quizType: "quiz", breakdown, xpEarned: sessionXP });
+  }, [phase, sessionBreakdown, sessionXP]);
 
   const catLabel = lockedCategory ? TRIVIA_CATEGORIES[lockedCategory as keyof typeof TRIVIA_CATEGORIES] : null;
 
