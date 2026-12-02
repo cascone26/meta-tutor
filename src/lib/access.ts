@@ -96,7 +96,15 @@ export function isJacobOnlyPath(pathname: string): boolean {
 // to showing 0/0 stats (try/catch) when there's no session, so anonymous visitors just don't get
 // a lifetime-stats readout — not an error. /showcase predates this list; folded in for one
 // source of truth.
-export const PUBLIC_PREFIXES = ["/showcase", "/trivia/harry-potter"];
+export const PUBLIC_PREFIXES = [
+  "/showcase",
+  "/trivia/harry-potter",
+  "/trivia/fantastic-beasts",
+  "/trivia/cursed-child",
+  "/trivia/hp-behind-scenes",
+  "/trivia/jk-rowling",
+  "/trivia/wizarding-world",
+];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));

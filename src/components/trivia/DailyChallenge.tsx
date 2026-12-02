@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TriviaQuestion } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
+import { shuffleArray } from "@/lib/trivia-questions";
 import { TriviaPalette } from "./palettes";
 
 const DAILY_SIZE = 5;
@@ -82,7 +83,9 @@ export default function DailyChallenge({
       }
     } catch {}
 
-    setQuestions(pickDailyQuestions(pool, spreadAcrossCategories));
+    // Every bank stores the correct answer as options[0] — shuffle per-question so it isn't
+    // always the first button on screen.
+    setQuestions(pickDailyQuestions(pool, spreadAcrossCategories).map((q) => ({ ...q, options: shuffleArray(q.options) })));
     setPhase("playing");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
