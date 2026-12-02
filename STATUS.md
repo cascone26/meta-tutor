@@ -1,5 +1,36 @@
 # Meta Tutor — Status
 
+## (Jacob) Harry Potter trivia made public, no login — eighth manual `wrangler deploy` (2026-12-02)
+Jacob wants to send the HP trivia link to people outside the two-account allowlist. Checked first:
+`QuizRunner` for `/trivia/harry-potter` is fully client-side against the static
+`src/lib/trivia-questions/harry-potter.ts` bank — zero fetch calls, so opening it carries no AI-quota
+risk. Generalized the existing `/showcase` auth bypass in `proxy.ts` into a shared `PUBLIC_PREFIXES`
+list in `access.ts` (PR #43) and added `/trivia/harry-potter`. The hub page's one GET to
+`/api/trivia-progress` already degrades to 0/0 stats for anonymous visitors (existing try/catch) —
+no code change needed there.
+
+Deployed the same proven way as every prior change to this Worker: `npx opennextjs-cloudflare build`
+→ `npx wrangler deploy --dry-run` (3.97MB gzip) → local `npx wrangler dev --port 8787` check
+(`/trivia/harry-potter` 200, `/trivia/general` 302, `/veritas` 302, `/login` 200) → real deploy
+(`CLOUDFLARE_API_KEY`/`CLOUDFLARE_EMAIL` env vars, wrangler OAuth expired again as usual) → **first
+check after deploy showed a stale cached 302** on both the isolated workers.dev preview and the real
+domain — a `?cb=<ts>` cache-busting query param immediately returned 200, confirming it was a stale
+edge-cached response (`s-maxage=31536000`, Next.js's own Cache API layer, not a Vercel/DNS issue) from
+before the deploy, not a broken rollout. Re-checked the plain URL a few seconds later — 200, cache had
+already rolled over. Full real-domain sweep (`/`, `/veritas`, `/chess`, `/latin-lab`, `/trivia`,
+`/trivia/general`, `/trivia/harry-potter`, `/trivia/harry-potter/play`, `/trivia/harry-potter/daily`,
+`/riemann`, `/guitar`, `/metaphysics`, `/cris`, `/login`, `/rca`) — only the HP trivia routes are open,
+everything else still 302s to `/login`, no regressions.
+
+**Live public link**: `https://tutor.lessondraft.com/trivia/harry-potter` (not `meta-tutor.vercel.app`
+— confirmed dead/fair-use-blocked again, still redirecting to a stale `/sign-in`).
+
+**Takeaway for next time a route is freshly made public here**: if the very first post-deploy check
+on this Worker shows an unexpected redirect/stale response right after a real `wrangler deploy`,
+retry with a cache-busting query param before concluding the deploy failed — this Worker's pages are
+edge-cached with `s-maxage=31536000` via Next.js's own cache layer, so a just-deployed route's old
+cached response can outlive the deploy by a few seconds on some edge POPs.
+
 ## (Jacob) RCA assistant 401ing app-wide: wrangler's own OAuth login had silently expired 3 days (2026-11-30)
 Jacob reported the persistent RCA assistant (`RcaAssistant.tsx`, `/api/rca-chat`) returning "Something
 went wrong" on every message. Root cause: `~/tools/sync-meta-tutor-token.sh` (the LaunchAgent that
