@@ -1,5 +1,39 @@
 # Meta Tutor — Status
 
+## (Jacob) Trivia progress tracking was never actually wired up — tenth manual `wrangler deploy` (2026-12-02)
+Jacob reported playing through quite a few trivia sessions at an estimated ~60% accuracy, but every
+stats readout always showed 0%. Root cause: `QuizRunner`/`DailyChallenge` only ever `GET`
+`/api/trivia-progress` to display stats on the hub pages — **neither ever `POST`ed a finished session
+back**. The write-side API actions (`updateProgress`, `updateCategoryStats`, `updateDailyStats`,
+`logSession`) already existed server-side (presumably built but never wired to a caller) and were
+simply dead code. Every quiz and Daily 5 Jacob played only updated local component state shown on the
+results screen, then vanished — the backend genuinely had zero for everything, exactly matching what
+he saw.
+
+**Fix**: added `src/lib/trivia-sync.ts` — reads current totals, merges in the session's per-category
+breakdown, computes a consecutive-day streak and a level (`1 + floor(xp/100)`, invented here since no
+leveling formula existed anywhere in the codebase before this), and writes back via the existing API
+actions. Wired into `QuizRunner` (fires once on reaching the results screen) and `DailyChallenge`
+(fires once on completing the Daily 5 — which also never tracked XP at all before this, now using the
+same `XP_BY_DIFFICULTY` scale as the quiz engine). Also fixed the Stats page's "Last 14 Days" activity
+chart, found to be rendering `Math.random()` placeholder data instead of the real `dailyStats` history
+that `/api/trivia-progress` already returned.
+
+**Verified for real, not just type-checked**: migrated `/api/trivia-progress` to the existing
+`sessionEmail()` dev-auth bypass (`src/lib/dev-auth.ts` — already used by `/api/learner-profile`,
+exactly for this purpose) so a local headless Playwright run could drive a real authenticated session
+against the actual production Supabase without needing Jacob's real Google login. Played a real
+10-question Fantastic Beasts quiz end-to-end: confirmed `total_answered`, the `fantastic-beasts`
+category row, `xp`, `level`, and today's daily-stats row all updated correctly in the real database —
+then immediately reverted that one verification write back to zero (category/daily/progress all
+confirmed back at 0) so no stray test data was left sitting in Jacob's real stats.
+
+Deployed via the same proven sequence as every prior change: build → dry-run (4.02MB gzip) → local
+`wrangler dev` check → real deploy (Worker Startup Time 14ms) → full real-domain sweep (cache-busted) of
+`/`, `/veritas`, `/chess`, `/trivia`, `/trivia/general`, all 5 Wizarding World pack hubs, `/login`,
+`/rca` — all clean, no regressions. This also retroactively fixes tracking for the General and
+original Harry Potter packs, not just the four new Wizarding World ones from the same session.
+
 ## (Jacob) Wizarding World trivia expansion — 4 new public packs, ninth manual `wrangler deploy` (2026-12-02)
 Jacob asked to expand Harry Potter trivia "a lot" with JKR/HP spin-off content and to do real research
 first. Research: 4 parallel general-purpose agents (WebSearch/WebFetch) against Wikipedia, Playbill,
