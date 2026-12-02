@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { isJacobOnlyPath, roleForEmail, CRISTIAN_HOME } from "@/lib/access";
+import { isJacobOnlyPath, isPublicPath, roleForEmail, CRISTIAN_HOME } from "@/lib/access";
 
 // Dev-only preview bypass for the local verification harness (scripts/verify-scene.mjs) —
 // lets a headless browser render real gated pages without doing real Google OAuth. Gated on
@@ -10,11 +10,10 @@ function isDevPreview(req: { headers: Headers }) {
 }
 
 export default auth((req) => {
-  const isPublicShowcase = req.nextUrl.pathname.startsWith("/showcase");
   if (
     !req.auth &&
     !isDevPreview(req) &&
-    !isPublicShowcase &&
+    !isPublicPath(req.nextUrl.pathname) &&
     req.nextUrl.pathname !== "/login"
   ) {
     const loginUrl = new URL("/login", req.nextUrl.origin);

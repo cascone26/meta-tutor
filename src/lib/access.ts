@@ -87,4 +87,19 @@ export function isJacobOnlyPath(pathname: string): boolean {
   return JACOB_ONLY_PREFIXES.some((p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")));
 }
 
+// Routes anyone can hit with no Google login at all — for sending a link to people outside
+// the two-account allowlist. Only add a route here if it has zero AI-call dependency (this repo
+// rides Jacob's own Claude Max OAuth quota, so a public route must not be able to spend it) and
+// zero write access to another user's data. Harry Potter trivia qualifies: QuizRunner is fully
+// client-side against the static src/lib/trivia-questions/harry-potter.ts bank, no fetch calls
+// at all; the hub page's one GET to /api/trivia-progress is session-scoped and already degrades
+// to showing 0/0 stats (try/catch) when there's no session, so anonymous visitors just don't get
+// a lifetime-stats readout — not an error. /showcase predates this list; folded in for one
+// source of truth.
+export const PUBLIC_PREFIXES = ["/showcase", "/trivia/harry-potter"];
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
 export const CRISTIAN_HOME = "/metaphysics";
