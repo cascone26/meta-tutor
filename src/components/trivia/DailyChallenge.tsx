@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { TriviaQuestion } from "@/lib/trivia-types";
+import { TriviaQuestion, XP_BY_DIFFICULTY } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
 import { shuffleArray } from "@/lib/trivia-questions";
+import { syncTriviaSession, SessionBreakdownEntry } from "@/lib/trivia-sync";
 import { TriviaPalette } from "./palettes";
 
 const DAILY_SIZE = 5;
@@ -68,6 +69,9 @@ export default function DailyChallenge({
   const [sessionCorrect, setSessionCorrect] = useState(0);
   const [phase, setPhase] = useState<"loading" | "playing" | "done" | "already">("loading");
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
+  const [sessionXP, setSessionXP] = useState(0);
+  const syncedRef = useRef(false);
 
   useEffect(() => {
     const today = new Date().toISOString().split("T")[0];
@@ -98,8 +102,18 @@ export default function DailyChallenge({
   function handleNext() {
     if (!selectedOption) return;
 
-    const correct = selectedOption === questions[currentIndex].answer;
+    const q = questions[currentIndex];
+    const correct = selectedOption === q.answer;
     const newCorrect = sessionCorrect + (correct ? 1 : 0);
+    const xp = XP_BY_DIFFICULTY[q.difficulty];
+    setSessionXP((prev) => prev + (correct ? xp.correct : xp.wrong));
+    setSessionBreakdown((prev) => {
+      const existing = prev[q.category] || { answered: 0, correct: 0 };
+      return {
+        ...prev,
+        [q.category]: { answered: existing.answered + 1, correct: existing.correct + (correct ? 1 : 0) },
+      };
+    });
 
     if (currentIndex + 1 >= questions.length) {
       const today = new Date().toISOString().split("T")[0];
@@ -124,6 +138,16 @@ export default function DailyChallenge({
       setSessionCorrect(newCorrect);
     }
   }
+
+  useEffect(() => {
+    if (phase !== "done" || syncedRef.current) return;
+    syncedRef.current = true;
+    const breakdown: SessionBreakdownEntry[] = Object.entries(sessionBreakdown).map(([category, v]) => ({
+      category,
+      ...v,
+    }));
+    syncTriviaSession({ quizType: "daily", breakdown, xpEarned: sessionXP });
+  }, [phase, sessionBreakdown, sessionXP]);
 
   if (phase === "loading") {
     return <div className={`min-h-screen ${palette.pageBg} ${palette.font || ""}`} />;
