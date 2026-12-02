@@ -1,5 +1,45 @@
 # Meta Tutor — Status
 
+## (Jacob) Wizarding World trivia expansion — 4 new public packs, ninth manual `wrangler deploy` (2026-12-02)
+Jacob asked to expand Harry Potter trivia "a lot" with JKR/HP spin-off content and to do real research
+first. Research: 4 parallel general-purpose agents (WebSearch/WebFetch) against Wikipedia, Playbill,
+Variety, Deadline, the official JKR site, and HP fandom wikis, covering Fantastic Beasts, Cursed Child,
+HP film production/cast, and JKR's biography/other works — fact lists with sources, which I then wrote
+into proper multiple-choice questions myself (not pasted verbatim from the agents).
+
+**4 new packs**: `fantastic-beasts` (50 Qs), `cursed-child` (45 Qs), `hp-behind-scenes` (cast/production/
+box office, 50 Qs), `jk-rowling` (bio + Robert Galbraith + other works, 40 Qs) — joining the existing
+`harry-potter` pack (120 Qs). Each gets its own theme in `palettes.ts` (teal/brass for Fantastic Beasts,
+indigo for Cursed Child, slate/rose for Behind the Scenes, emerald/gold for JKR) and its own hub/play/
+daily routes. Extracted the old `HarryPotterHub` into a shared `PackHub` component (`src/components/
+trivia/PackHub.tsx`) so the 4 new hubs don't duplicate that UI — HP's own page.tsx now uses it too.
+
+**New public entry point**: `/trivia/wizarding-world` — a hub-of-hubs linking all 5 packs, styled
+distinctly from the gated `/trivia` umbrella. All 5 packs (including the new 4) added to `PUBLIC_PREFIXES`
+in `access.ts` — same reasoning as the original HP public-bypass: every pack here is 100% static question
+banks, zero AI-call dependency, so opening them carries no Claude-Max-quota risk.
+
+**Real bug found and fixed while building this**: every question bank (old and new) stores the correct
+answer as `options[0]`, but neither `QuizRunner` nor `DailyChallenge` ever shuffled the options array
+before rendering — the first button shown was *always* the correct answer, across every existing pack
+including General and the original Harry Potter pack, not just the new ones. Fixed by shuffling a copy
+of `q.options` (via the existing `shuffleArray` helper) at the point questions are selected into state in
+both components — a real-money-trivia-grade bug, not a cosmetic one.
+
+Deployed via the same proven sequence as every prior change: `npx opennextjs-cloudflare build` → `npx
+wrangler deploy --dry-run` (4.02MB gzip) → local `npx wrangler dev --port 8787` check (all 5 new/updated
+pack routes 200 signed-out, `/trivia/general` and `/veritas` still 302) → real deploy (Worker Startup
+Time 15ms) → isolated `meta-tutor-workers.meta-tutor.workers.dev` preview check (cache-busted, clean) →
+full real-domain sweep of `/`, `/veritas`, `/chess`, `/latin-lab`, `/trivia`, `/trivia/general`, all 5
+pack hub/play/daily routes, `/riemann`, `/guitar`, `/metaphysics`, `/cris`, `/login`, `/rca` — only the
+5 Wizarding World packs are public, everything else still 302s to `/login`, no regressions. Verified
+visually with real headless screenshots of all 5 hub pages plus a play setup screen (`scripts/mt-shot.mjs`),
+read directly (own vision) — correct per-pack theming, no layout breakage, question counts load correctly
+(confirmed "50 total" shown live on Fantastic Beasts).
+
+**Live public link**: `https://tutor.lessondraft.com/trivia/wizarding-world` — the one link to send
+people; it fans out to all 5 packs.
+
 ## (Jacob) Harry Potter trivia made public, no login — eighth manual `wrangler deploy` (2026-12-02)
 Jacob wants to send the HP trivia link to people outside the two-account allowlist. Checked first:
 `QuizRunner` for `/trivia/harry-potter` is fully client-side against the static
