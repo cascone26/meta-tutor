@@ -1,5 +1,43 @@
 # Meta Tutor — Status
 
+## (Jacob) RCA week-ahead day-selection bug fix + checkable pacing + Latin grammar reorganized into class-page tabs — thirteenth manual `wrangler deploy` (2026-12-03)
+Jacob reported `/rca/week` "showing stuff for next week when it should be showing me stuff for
+tomorrow and for Thursday." Root cause was two real bugs, not one: (1) the day-picker claimed the
+first unclaimed Monday and first unclaimed Thursday independently, so a closure on the nearer day
+(Dec 7, Immaculate Conception) made it skip a valid nearer Thursday; (2) `nextTeachingDate()`
+treated ANY `rcaEvent` on a day — even a non-fullDay add-on like a staff meeting — as disqualifying
+it from being a teaching day at all, which combined with a real 2026-12-03 staff-meeting entry to
+erase that Thursday from the view entirely and jump a full week+ ahead. Fixed with one new
+chronological, closure/fullDay-aware walker (`upcomingTeachingDates()` in rca.ts, replacing the old
+per-weekday-claim logic), with `/rca/week` pagination (`?w=`) built on top and real dates on "Coming
+up" highlights. Also fixed `/rca/today`/`/rca/substitute` using LOCAL Date getters on a UTC-anchored
+Date (rolls back a day on any non-UTC runtime — caught live on local dev) and substitute's own
+independent "any event blocks the day" bug.
+
+Made the pacing-offset correction checkable right on `/rca/today`/`/rca/week` cards (a "This is
+right" checkbox in `PacedLesson`, wired to the same `/api/rca-pacing` offset `LessonViewer` already
+used) instead of requiring a detour to the per-class page. Surfaced the current Latin topic
+("Currently learning: …" + the actual declension/conjugation chart) directly in that same daily/
+weekly card.
+
+Second round, after Jacob flagged the grammar-chart page itself as disorganized with no real search:
+reorganized all ~29 First Form Latin paradigm charts into real sections (Verbs / Nouns — Declensions
+/ Adjectives / Numbers) with a real text search (`chartSearchText()` flattens every Latin/English
+form + case label), in a new shared `GrammarReferenceBrowser.tsx`. Wired as a new "Grammar reference"
+tab in `PracticeHub` (gated to first-form-latin-6, same pattern as Sound Studio) per Jacob's "a lot
+of those sections should be organized into this part of the website" — removed the old redundant
+link-out card from `RcaClassBody`. The standalone `/rca/first-form-latin-6/charts` route now wraps
+the same browser with a `BackLink` at the top (was previously only reachable after scrolling past
+every chart). Mirrored into Latin Lab's dark-themed `RcaGrammarReference` for consistency.
+
+**VERIFIED live** on `npm run dev` with real screenshots: `/rca/week` correctly shows Thu Dec 3 + Thu
+Dec 10 (skipping closed Mon Dec 7) and pages to Mon Dec 14 on `?w=1`; `/rca/today` shows "Thursday,
+December 3" with the full 9-class day instead of rolling back to Dec 2; searching "ablative" returns
+8 matching charts correctly badged; the Grammar reference tab renders inline on the class page.
+Shipped via the proven `opennextjs-cloudflare build` → `wrangler deploy --dry-run` → local `wrangler
+dev` route sweep → real deploy → full real-domain sweep sequence, twice (PRs #46, #48) — no
+regressions, all gated routes still 302, `/login` still 200.
+
 ## (Jacob) Consolidated Wizarding World packs under one umbrella pillar — eleventh manual `wrangler deploy` (2026-12-03)
 Jacob, after the trivia night: "keep hp in the trivia umbrella but put the rest of the hp stuff
 under the one section in that trivia section." The gated `/trivia` landing had sprawled to 6 flat
