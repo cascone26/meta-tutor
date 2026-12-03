@@ -161,7 +161,7 @@ export const RCA_CLOSURES: RcaClosure[] = [
 // unused/not rendered anywhere yet.
 export const CLT_TESTING_WEEK = { start: "2027-04-15", end: "2027-04-22", estimated: false };
 
-function dateKey(d: Date): string {
+export function dateKey(d: Date): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
@@ -540,10 +540,30 @@ export function getNextScheduleItem(today: Date = centralToday()): ScheduleItem 
  * returns kind "closure"/"event" on those days), not "which class-day should
  * lesson content be keyed to." */
 export function nextTeachingDate(today: Date = centralToday()): Date | null {
+  return upcomingTeachingDates(1, today)[0] ?? null;
+}
+
+/** The next `count` real teaching days (Mon/Thu, closure+event aware), in true
+ * chronological order — NOT "first unclaimed Monday + first unclaimed
+ * Thursday" the way /rca/week's old local getUpcomingTeachingDays() picked
+ * them. That independent-per-weekday selection broke the moment a closure
+ * sat on the nearer day: e.g. with today just before Dec 2026, Thursday
+ * claimed the very next Thursday (Dec 3) immediately, Monday skipped past
+ * the closed Dec 7 (Immaculate Conception) straight to Dec 14, and the
+ * resulting pair silently skipped a real, valid Thursday in between (Dec
+ * 10) — reading as "the week-ahead page jumped to next week" (Jacob,
+ * 2026-12-02) when a nearer real teaching day should have shown instead.
+ * `skip` lets a caller page past the first N results for a "next week" /
+ * "week after" view. Walks with UTC getters/setters throughout (dateKey()
+ * does too) so this can't fall prey to the local-vs-UTC Date bug documented
+ * on centralToday() above. */
+export function upcomingTeachingDates(count: number, today: Date = centralToday(), skip: number = 0): Date[] {
   const termStart = new Date(rcaSchedule.termStart + "T00:00:00Z");
   const termEnd = new Date(rcaSchedule.termEnd + "T00:00:00Z");
   const start = today < termStart ? termStart : today;
-  for (let i = 0; i <= 21; i++) {
+  const found: Date[] = [];
+  let seen = 0;
+  for (let i = 0; i <= 400 && found.length < count; i++) {
     const d = new Date(start);
     d.setUTCDate(start.getUTCDate() + i);
     if (d > termEnd) break;
@@ -551,10 +571,25 @@ export function nextTeachingDate(today: Date = centralToday()): Date | null {
     if (day !== 1 && day !== 4) continue; // Mon=1, Thu=4
     if (getClosure(d)) continue;
     const key = dateKey(d);
-    if (rcaEvents.some((e) => e.date === key)) continue;
-    return d;
+    // Only a fullDay event (training day, all-staff day — see RcaEvent's own
+    // doc comment) actually REPLACES class; a plain rcaEvent like "Lead Tutor
+    // Staff Meeting" or "Touring Event" is explicitly modeled as an add-on to
+    // an otherwise completely normal teaching day. The old version of this
+    // check (inherited from the original nextTeachingDate()) skipped on ANY
+    // event regardless of fullDay — which, combined with the real
+    // 2026-12-03 "Lead Tutor Staff Meeting" entry, silently erased a real
+    // upcoming Thursday from the week-ahead view and jumped a full week
+    // ahead instead (found 2026-12-02 debugging Jacob's "it's showing next
+    // week" report — this was the actual live trigger, not just the
+    // pairing-algorithm bug above).
+    if (rcaEvents.some((e) => e.date === key && e.fullDay)) continue;
+    if (seen < skip) {
+      seen++;
+      continue;
+    }
+    found.push(d);
   }
-  return null;
+  return found;
 }
 
 /** A calendar week (identified by its Monday) where BOTH of RCA's real teaching

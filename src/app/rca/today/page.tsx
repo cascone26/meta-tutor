@@ -1,4 +1,4 @@
-import { rcaClasses, rcaSchedule, getClosure, rcaEvents, centralToday, centralNowMinutes } from "@/lib/rca";
+import { rcaClasses, rcaSchedule, getClosure, rcaEvents, centralToday, centralNowMinutes, dateKey } from "@/lib/rca";
 import RcaClassBlock from "@/components/rca/RcaClassBlock";
 import PrintButton from "@/components/rca/PrintButton";
 import ReadAloudButton from "@/components/rca/ReadAloudButton";
@@ -22,15 +22,23 @@ export const dynamic = "force-dynamic";
 
 export default function TodayPage() {
   const today = centralToday();
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const weekday = today.toLocaleDateString("en-US", { weekday: "long" });
-  const dateLabel = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  // UTC getters throughout — today is UTC-anchored (centralToday()'s own
+  // doc comment), and a LOCAL getter on that same Date silently rolls back
+  // to the previous calendar day on any runtime whose local timezone isn't
+  // UTC (verified live, 2026-12-03: this page showed "Wednesday, December
+  // 2" the day after, on a Central-timezone local dev server, while the
+  // rest of the RCA pages — already fixed to use UTC getters — correctly
+  // showed December 3). Workers' production runtime happens to report UTC
+  // as local, which is the only reason this never surfaced live before.
+  const todayKey = dateKey(today);
+  const weekday = today.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  const dateLabel = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
   const closure = getClosure(today);
   const event = rcaEvents.find((e) => e.date === todayKey);
   const fullDayEvent = event?.fullDay ? event : undefined;
-  const termStart = new Date(rcaSchedule.termStart + "T00:00:00");
-  const termEnd = new Date(rcaSchedule.termEnd + "T00:00:00");
+  const termStart = new Date(rcaSchedule.termStart + "T00:00:00Z");
+  const termEnd = new Date(rcaSchedule.termEnd + "T00:00:00Z");
   const inTerm = today >= termStart && today <= termEnd;
   const isTeachingWeekday = weekday === "Monday" || weekday === "Thursday";
   // A partial-day event (e.g. the monthly Lead Tutor Staff Meeting, "after

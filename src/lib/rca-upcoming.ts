@@ -1,6 +1,10 @@
-import { rcaClasses, currentLessonNumber, CLT_TESTING_WEEK, centralToday, nextTeachingDate } from "@/lib/rca";
+import { rcaClasses, currentLessonNumber, CLT_TESTING_WEEK, centralToday, nextTeachingDate, upcomingTeachingDates } from "@/lib/rca";
 import { rcaContent } from "@/lib/rca-content";
-import { todaysLessonNumber } from "@/lib/rca-content/types";
+import { todaysLessonNumber, lessonWeekday } from "@/lib/rca-content/types";
+
+function weekdayOf(d: Date): "Monday" | "Thursday" {
+  return d.getUTCDay() === 1 ? "Monday" : "Thursday";
+}
 
 // Assessments (Test/Investigation/Homework Check) and one-off coordination notes
 // (May Crowning, Field Day) already exist as real dated content inside each
@@ -15,6 +19,14 @@ export type UpcomingHit = {
   className: string;
   lessonN: number;
   lessonsAway: number;
+  /** Real calendar date, for twice-weekly subjects whose lessons map 1:1 onto
+   * real Mon/Thu teaching days. A relative "in ~N lessons" alone forced Jacob
+   * to do his own date math every time (2026-12-02: "I need dates on
+   * different things"); this walks the same real teaching-day sequence
+   * forward by `lessonsAway` steps so the UI can show an actual date. Not
+   * computed for bundled-week subjects (no per-lesson weekday tagging) since
+   * their lesson numbers don't correspond 1:1 to individual teaching days. */
+  dateLabel?: string;
   snippet: string;
 };
 
@@ -33,12 +45,17 @@ export function getUpcomingHighlights(today: Date = centralToday()): UpcomingHit
   // non-teaching day this must scan forward from the NEXT lesson, not stay
   // pinned to the last one already taught.
   const referenceDate = nextTeachingDate(today) ?? today;
+  // Real teaching-day sequence starting at referenceDate, UTC-safe (see
+  // upcomingTeachingDates' own comment in rca.ts) — used below to turn a
+  // "lessonsAway" lesson-count into an actual calendar date for subjects
+  // whose lessons map 1:1 onto individual Mon/Thu teaching days.
+  const upcomingDates = upcomingTeachingDates(LOOKAHEAD_LESSONS + 1, referenceDate);
 
   for (const cls of rcaClasses) {
     const content = rcaContent[cls.id];
     if (!content) continue;
     const total = content.lessons.length;
-    const weekday = referenceDate.toLocaleDateString("en-US", { weekday: "long" });
+    const weekday = referenceDate.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
     const estimate = todaysLessonNumber(content, currentLessonNumber(total, content.totalWeeks, referenceDate), weekday);
 
     for (let n = estimate; n <= Math.min(total, estimate + LOOKAHEAD_LESSONS); n++) {
@@ -48,7 +65,19 @@ export function getUpcomingHighlights(today: Date = centralToday()): UpcomingHit
       for (const t of texts) {
         const snippet = firstMatch(t);
         if (snippet) {
-          hits.push({ classId: cls.id, className: cls.name, lessonN: n, lessonsAway: n - estimate, snippet });
+          const lessonsAway = n - estimate;
+          const matchedDate = upcomingDates[lessonsAway];
+          const lessonDay = lessonWeekday(lesson);
+          // Only trust the projected date when this lesson is actually
+          // weekday-tagged AND agrees with the walked sequence's weekday for
+          // that slot — bundled-week subjects (lessonWeekday === null) or any
+          // mismatch just fall back to the old relative phrasing rather than
+          // showing a confidently wrong date.
+          const dateLabel =
+            matchedDate && lessonDay && weekdayOf(matchedDate) === lessonDay
+              ? matchedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
+              : undefined;
+          hits.push({ classId: cls.id, className: cls.name, lessonN: n, lessonsAway, dateLabel, snippet });
           break; // one hit per lesson is enough — avoid duplicate noise from note + section both matching
         }
       }
