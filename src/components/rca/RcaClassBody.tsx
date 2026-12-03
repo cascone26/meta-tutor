@@ -120,14 +120,11 @@ export default function RcaClassBody({ cls, content }: { cls: RcaClass; content:
             <span className="text-sm font-semibold">Drill me on Latin — adaptive, remembers what you miss</span>
             <span aria-hidden>→</span>
           </a>
-          <a
-            href="/rca/first-form-latin-6/charts"
-            className="flex items-center justify-between rounded-2xl px-4 py-3 transition-transform hover:scale-[1.01]"
-            style={{ background: "#fff", color: "#2f5e7a", border: "1px solid #cfe0ec" }}
-          >
-            <span className="text-sm font-semibold">Browse every conjugation &amp; declension chart</span>
-            <span aria-hidden>→</span>
-          </a>
+          {/* The old "Browse every conjugation & declension chart" link-out
+              card used to live here, pointing at a disconnected page. Jacob,
+              2026-12-03: it should be organized into this part of the
+              website instead — it's now the "Grammar reference" tab inside
+              Practice (below), not a separate destination. */}
         </div>
       )}
       <LayoutDrawer classId={cls.id} onChange={(o, h) => { setOrder(o); setHidden(h); }} />

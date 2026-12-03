@@ -7,15 +7,24 @@ import MultipleChoiceQuiz from "./games/MultipleChoiceQuiz";
 import MatchGame from "./games/MatchGame";
 import GravityGame from "./games/GravityGame";
 import SoundStudio from "./SoundStudio";
+import GrammarReferenceBrowser from "./GrammarReferenceBrowser";
 import { LeafIcon } from "./NatureIcons";
 
-type Mode = "check" | "drill" | "mc" | "match" | "gravity" | "sound";
+type Mode = "check" | "drill" | "mc" | "match" | "gravity" | "sound" | "grammar";
 
 // Sound studio needs real phonogram/Latin content behind it (see
 // src/lib/rca-content/phonogram-sounds.ts, latin-core.ts) — only these two
 // classes have that content built, so it's the only mode gated to specific
 // subject ids rather than shown everywhere.
 const SOUND_SUBJECTS = new Set(["loe-essentials-c", "first-form-latin-6"]);
+
+// Grammar reference needs real paradigm-chart content (see
+// latin-grammar-charts.ts) — only First Form Latin has it. This used to be a
+// separate link-out page (/rca/first-form-latin-6/charts); Jacob, 2026-12-03:
+// "a lot of those sections should be organized into this part of the
+// website" — i.e. live here, alongside the other practice modes, not off on
+// its own.
+const GRAMMAR_SUBJECTS = new Set(["first-form-latin-6"]);
 
 const MODES: { id: Mode; label: string; desc: string }[] = [
   { id: "check", label: "Understanding check", desc: "Deep, AI-graded, free response" },
@@ -24,6 +33,7 @@ const MODES: { id: Mode; label: string; desc: string }[] = [
   { id: "match", label: "Match", desc: "Click to pair, race the clock" },
   { id: "gravity", label: "Gravity", desc: "Type it before it falls" },
   { id: "sound", label: "Sound studio", desc: "Real audio — study the sounds, then oral-quiz the class" },
+  { id: "grammar", label: "Grammar reference", desc: "Every conjugation & declension chart — organized by section, searchable" },
 ];
 
 // Not every mode fits every subject equally. Speed Drill/Match/Gravity all run
@@ -61,7 +71,11 @@ export default function PracticeHub({
   lessonN?: number;
 }) {
   const recommended = RECOMMENDED[subjectId] ?? [];
-  const availableModes = SOUND_SUBJECTS.has(subjectId) ? MODES : MODES.filter((m) => m.id !== "sound");
+  const availableModes = MODES.filter((m) => {
+    if (m.id === "sound") return SOUND_SUBJECTS.has(subjectId);
+    if (m.id === "grammar") return GRAMMAR_SUBJECTS.has(subjectId);
+    return true;
+  });
   const orderedModes = [
     ...recommended.map((id) => availableModes.find((m) => m.id === id)!).filter(Boolean),
     ...availableModes.filter((m) => !recommended.includes(m.id)),
@@ -103,6 +117,7 @@ export default function PracticeHub({
       {mode === "match" && <MatchGame subjectId={subjectId} subjectName={subjectName} lessonN={lessonN} />}
       {mode === "gravity" && <GravityGame subjectId={subjectId} subjectName={subjectName} lessonN={lessonN} />}
       {mode === "sound" && <SoundStudio subjectId={subjectId} subjectName={subjectName} />}
+      {mode === "grammar" && <GrammarReferenceBrowser />}
     </div>
   );
 }

@@ -6,8 +6,10 @@ import {
   familyOf,
   FAMILY_LABELS,
   FAMILY_ORDER,
+  SECTION_FAMILIES,
+  chartSearchText,
   chartsForLesson,
-  type GrammarChart as GrammarChartType,
+  type ChartFamily,
 } from "@/lib/rca-content/latin-grammar-charts";
 import RcaGrammarChart from "./RcaGrammarChart";
 import { rcaContent } from "@/lib/rca-content";
@@ -15,28 +17,20 @@ import { todaysLessonNumber } from "@/lib/rca-content/types";
 import { currentLessonNumber, nextTeachingDate, centralToday } from "@/lib/rca";
 import { useRcaPacingOffsets } from "@/lib/rca-pacing-client";
 
-type Category = "all" | GrammarChartType["kind"];
-
-const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "verb", label: "Verbs" },
-  { id: "noun", label: "Nouns" },
-  { id: "adjective", label: "Adjectives" },
-  { id: "principal-parts", label: "Principal parts" },
-  { id: "numbers", label: "Numbers" },
-];
-
 // RCA's First Form Latin paradigm reference, surfaced inside Latin Lab too (Jacob,
 // 2026-11-11: "input any rca latin stuff into the normal latin mt section") — kept clearly
 // labeled as a separate course's content (ecclesiastical pronunciation, Memoria Press's
 // 6th-grade sequence) rather than silently merged into Latin Lab's own classical-
 // pronunciation narrative units, per units.ts's own documented distinction.
+//
+// Reorganized into real sections + a text search (Jacob, 2026-12-03: the old
+// flat ~29-chart list behind category/family pills alone "needs to be way
+// more organized! and better sections and searches") — same structure as the
+// light-themed GrammarReferenceBrowser (components/rca/), just reskinned for
+// Latin Lab's dark palette per this file's own long-standing convention.
 export default function RcaGrammarReference() {
-  const [category, setCategory] = useState<Category>("all");
-  const [family, setFamily] = useState<string>("all");
-  // Whether Jacob has touched a filter himself — once he has, this stops
-  // auto-picking a family out from under him.
-  const [userPickedFamily, setUserPickedFamily] = useState(false);
+  const [search, setSearch] = useState("");
+  const q = search.trim().toLowerCase();
 
   // Which family(s) the real lesson pointer says RCA is on RIGHT NOW — same
   // pacing math (estimate + persisted offset) PacedLesson/LessonViewer use,
@@ -47,7 +41,7 @@ export default function RcaGrammarReference() {
   const content = rcaContent["first-form-latin-6"];
   const { offsets, loaded: offsetsLoaded } = useRcaPacingOffsets();
   const currentFamilies = useMemo(() => {
-    if (!content) return new Set<string>();
+    if (!content) return new Set<ChartFamily>();
     const total = content.lessons.length;
     const referenceDate = nextTeachingDate() ?? centralToday();
     const weekday = referenceDate.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
@@ -56,37 +50,22 @@ export default function RcaGrammarReference() {
     return new Set(chartsForLesson(n).map((c) => familyOf(c)));
   }, [content, offsets]);
 
-  // Derived at render time, not via an effect+setState (which would just
-  // cascade a render for no benefit here) — auto-picked only once, only if
-  // Jacob hasn't already touched a filter himself, and only when it's
-  // unambiguous (exactly one current family). Several lessons list multiple
-  // families at once (review weeks), where guessing one and hiding the
-  // others would be worse than just showing all.
-  const effectiveFamily =
-    !userPickedFamily && offsetsLoaded && currentFamilies.size === 1 ? [...currentFamilies][0] : family;
+  const sections = useMemo(() => {
+    return SECTION_FAMILIES.map((sec) => {
+      const groups = sec.families
+        .map((f) => ({
+          family: f,
+          label: FAMILY_LABELS[f],
+          charts: ALL_CHARTS.filter((c) => familyOf(c) === f && (!q || chartSearchText(c).includes(q))),
+        }))
+        .filter((g) => g.charts.length > 0);
+      return { label: sec.label, groups };
+    }).filter((s) => s.groups.length > 0);
+  }, [q]);
 
-  const families = useMemo(() => {
-    const present = new Set(ALL_CHARTS.map((c) => familyOf(c)));
-    return FAMILY_ORDER.filter((f) => present.has(f));
-  }, []);
-
-  const charts = useMemo(() => {
-    return ALL_CHARTS.filter((c) => {
-      if (category !== "all" && c.kind !== category) return false;
-      if (effectiveFamily !== "all" && familyOf(c) !== effectiveFamily) return false;
-      return true;
-    });
-  }, [category, effectiveFamily]);
-
-  function pickCategory(c: Category) {
-    setUserPickedFamily(true);
-    setCategory(c);
-    setFamily("all");
-  }
-
-  function pickFamily(f: string) {
-    setUserPickedFamily(true);
-    setFamily(f);
+  function jumpTo(family: ChartFamily) {
+    setSearch("");
+    document.getElementById(`latin-lab-fam-${family}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -99,36 +78,62 @@ export default function RcaGrammarReference() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-3">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => pickCategory(c.id)}
-            className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-            style={{
-              background: category === c.id ? "#c17a3a" : "#241b14",
-              color: category === c.id ? "#1a1410" : "#a08b73",
-              border: "1px solid #3a2d1f",
-            }}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search a word, case, or tense — “ablative,” “mensa,” “amābam”…"
+        className="w-full rounded-lg px-3 py-2 text-sm mb-3"
+        style={{ background: "#1f1712", border: "1px solid #3a2d1f", color: "#f0e6d8" }}
+      />
 
-      <div className="flex flex-wrap gap-2 mb-5">
-        <FamilyBtn active={effectiveFamily === "all"} onClick={() => pickFamily("all")}>Any word</FamilyBtn>
-        {families.map((f) => (
-          <FamilyBtn key={f} active={effectiveFamily === f} current={currentFamilies.has(f)} onClick={() => pickFamily(f)}>
-            {FAMILY_LABELS[f].split("—")[0].trim()}
-          </FamilyBtn>
-        ))}
-      </div>
+      {!q && (
+        <div className="flex flex-wrap gap-2 mb-5">
+          {FAMILY_ORDER.map((f) => {
+            const isNow = offsetsLoaded && currentFamilies.has(f);
+            return (
+              <button
+                key={f}
+                onClick={() => jumpTo(f)}
+                className="rounded-full px-2.5 py-1 text-xs font-medium transition inline-flex items-center gap-1"
+                style={{ background: "#241b14", color: "#a08b73", border: isNow ? "1px solid #6b8e5a" : "1px solid #3a2d1f" }}
+              >
+                {FAMILY_LABELS[f].split("—")[0].trim()}
+                {isNow && (
+                  <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full" style={{ background: "#2f3a24", color: "#9bb87a" }}>
+                    Now
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {charts.length === 0 ? (
-        <p className="text-sm" style={{ color: "#7a6852" }}>No charts match that filter combination.</p>
+      {sections.length === 0 ? (
+        <p className="text-sm" style={{ color: "#7a6852" }}>No charts match &quot;{search}&quot;.</p>
       ) : (
-        charts.map((chart) => <RcaGrammarChart key={chart.id} chart={chart} />)
+        sections.map((sec) => (
+          <div key={sec.label} className="mb-7">
+            <h2 className="text-xs font-bold uppercase tracking-widest mb-3 pb-1.5" style={{ color: "#c17a3a", borderBottom: "1px solid #3a2d1f" }}>
+              {sec.label}
+            </h2>
+            {sec.groups.map((g) => (
+              <div key={g.family} id={`latin-lab-fam-${g.family}`} className="mb-5 scroll-mt-20">
+                <h3 className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: "#f0e6d8" }}>
+                  {g.label}
+                  {offsetsLoaded && currentFamilies.has(g.family) && (
+                    <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full" style={{ background: "#2f3a24", color: "#9bb87a" }}>
+                      Now
+                    </span>
+                  )}
+                </h3>
+                {g.charts.map((chart) => (
+                  <RcaGrammarChart key={chart.id} chart={chart} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ))
       )}
 
       <a
@@ -140,39 +145,5 @@ export default function RcaGrammarReference() {
         <span aria-hidden>→</span>
       </a>
     </div>
-  );
-}
-
-function FamilyBtn({
-  active,
-  current,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  current?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="rounded-full px-2.5 py-1 text-xs font-medium transition inline-flex items-center gap-1"
-      style={{
-        background: active ? "#c17a3a" : "#241b14",
-        color: active ? "#1a1410" : "#a08b73",
-        border: current ? "1px solid #6b8e5a" : "1px solid #3a2d1f",
-      }}
-    >
-      {children}
-      {current && (
-        <span
-          className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
-          style={{ background: active ? "#1a1410" : "#2f3a24", color: active ? "#9bb87a" : "#9bb87a" }}
-        >
-          Now
-        </span>
-      )}
-    </button>
   );
 }
