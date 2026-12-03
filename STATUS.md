@@ -1,5 +1,35 @@
 # Meta Tutor — Status
 
+## (Jacob) Consolidated Wizarding World packs under one umbrella pillar — eleventh manual `wrangler deploy` (2026-12-03)
+Jacob, after the trivia night: "keep hp in the trivia umbrella but put the rest of the hp stuff
+under the one section in that trivia section." The gated `/trivia` landing had sprawled to 6 flat
+top-level pillars (General + Harry Potter + Fantastic Beasts + Cursed Child + Behind the Scenes +
+J.K. Rowling) even though `/trivia/wizarding-world` already existed as a hub-of-hubs for the 5 HP
+packs (every `PackHub` already backlinks there, not to `/trivia`) — the umbrella just never got
+pointed at it and duplicated the listing instead.
+
+**Fix**: collapsed `PACKS` in `/trivia/page.tsx` back to 2 pillars — General Trivia and one Harry
+Potter pillar whose href now goes straight to `/trivia/wizarding-world` and whose "answered" count
+sums all 5 sub-pack categories. No routes removed — every individual pack route and the public
+`/trivia/wizarding-world` link are untouched.
+
+**Mid-session gotcha, no real harm**: this repo's working directory is shared with whatever else
+Jacob/another session is doing in it — PR #46 (an unrelated RCA pacing fix) got merged to `main`
+and something ran `git checkout main` in this same checkout while this change was mid-flight,
+which briefly made the file look reverted. The actual commit was already pushed to its own branch
+(`jacob/trivia-umbrella-consolidate-hp`) and unaffected; just re-checked it out, rebased (no-op,
+already ahead of the new main tip), and continued normally.
+
+Verified: `npx tsc --noEmit` clean, `npx eslint` clean, `npm run build` clean, real headless
+screenshots of `/trivia` (2 clean pillars, real stats: 75 answered / 67% / 75 Wizarding World) and
+`/trivia/wizarding-world` (unchanged, all 5 packs) read directly. Deployed the same proven way:
+build → dry-run (4.02MB gzip) → local `wrangler dev` check → real deploy (Worker Startup Time
+17ms) → isolated preview check (cache-busted) → full real-domain sweep (cache-busted) of `/`,
+`/veritas`, `/chess`, `/latin-lab`, `/trivia`, `/trivia/general`, all 5 Wizarding World pack
+routes, `/riemann`, `/guitar`, `/metaphysics`, `/cris`, `/login`, `/rca` — all clean, no
+regressions. This deploy also carries PR #46 (RCA pacing fix) live, since it hadn't been pushed
+to the Worker yet either.
+
 ## (Jacob) Trivia progress tracking was never actually wired up — tenth manual `wrangler deploy` (2026-12-02)
 Jacob reported playing through quite a few trivia sessions at an estimated ~60% accuracy, but every
 stats readout always showed 0%. Root cause: `QuizRunner`/`DailyChallenge` only ever `GET`
