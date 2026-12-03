@@ -427,3 +427,39 @@ export const FAMILY_LABELS: Record<ChartFamily, string> = {
 export const FAMILY_ORDER: ChartFamily[] = [
   "amo", "sum", "moneo", "mensa", "servus", "bellum", "pater", "nomen", "portus", "res", "bonus", "numbers",
 ];
+
+/** Top-level organization for a real chart browser (Jacob, 2026-12-03: the flat
+ * 29-chart list "needs to be way more organized" with "better sections and
+ * searches") — every family bucketed under one of 4 real section headers,
+ * rather than one undifferentiated scroll. Explicit per-family membership,
+ * not derived from `kind`, because a family like "amo" spans two kinds (verb
+ * tense charts + its principal-parts chart) and both belong under "Verbs"
+ * together, not split across sections. */
+export const SECTION_FAMILIES: { label: string; families: ChartFamily[] }[] = [
+  { label: "Verbs", families: ["amo", "sum", "moneo"] },
+  { label: "Nouns — Declensions", families: ["mensa", "servus", "bellum", "pater", "nomen", "portus", "res"] },
+  { label: "Adjectives", families: ["bonus"] },
+  { label: "Numbers", families: ["numbers"] },
+];
+
+/** Flattened, lowercased text blob for one chart — every Latin/English form
+ * inside it, not just the title — so a real search box can find "ablative"
+ * or a specific inflected form ("amābam") and not just a model word. */
+export function chartSearchText(chart: GrammarChart): string {
+  const parts: string[] = [chart.title, FAMILY_LABELS[familyOf(chart)]];
+  if ("modelWord" in chart) parts.push(chart.modelWord);
+  if (chart.kind === "verb") {
+    for (const r of chart.rows) parts.push(r.latin, r.english);
+  } else if (chart.kind === "noun") {
+    parts.push(...chart.cases, ...chart.singular, ...chart.plural);
+  } else if (chart.kind === "adjective") {
+    parts.push("Nominative", "Genitive", "Dative", "Accusative", "Ablative");
+    for (const g of chart.genders) parts.push(g.gender, ...g.singular, ...g.plural);
+  } else if (chart.kind === "principal-parts") {
+    parts.push(...chart.regular.parts);
+    for (const v of chart.irregulars) parts.push(v.latin, v.english, ...v.parts);
+  } else {
+    for (const n of chart.numbers) parts.push(n.latin, n.english);
+  }
+  return parts.join(" ").toLowerCase();
+}
