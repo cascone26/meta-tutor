@@ -17,63 +17,24 @@ const PACKS = [
     icon: "🧠",
     accent: "#ec4899",
     accentDark: "#f472b6",
-    category: null, // combined across every non-themed category
+    categories: null as string[] | null, // combined across every non-themed category
   },
   {
     id: "harry-potter",
     name: "Harry Potter",
-    tagline: "120 deep-cut questions. Real canon, not “name the four houses.”",
-    href: "/trivia/harry-potter",
+    tagline: "The whole Wizarding World in one place — books, films, Fantastic Beasts, Cursed Child, Behind the Scenes, and J.K. Rowling. 300+ questions across 5 packs.",
+    href: "/trivia/wizarding-world",
     icon: "🪄",
     accent: "#d4af37",
     accentDark: "#e8c97a",
-    category: "harry-potter",
-  },
-  {
-    id: "fantastic-beasts",
-    name: "Fantastic Beasts",
-    tagline: "Newt's case, the Obscurus, and the Grindelwald years.",
-    href: "/trivia/fantastic-beasts",
-    icon: "🧳",
-    accent: "#0d9488",
-    accentDark: "#2dd4bf",
-    category: "fantastic-beasts",
-  },
-  {
-    id: "cursed-child",
-    name: "Cursed Child",
-    tagline: "19 years later. A stolen Time-Turner and the eighth story.",
-    href: "/trivia/cursed-child",
-    icon: "⏳",
-    accent: "#6366f1",
-    accentDark: "#a5b4fc",
-    category: "cursed-child",
-  },
-  {
-    id: "hp-behind-scenes",
-    name: "Behind the Scenes",
-    tagline: "Casting near-misses, real filming locations, budgets, box office.",
-    href: "/trivia/hp-behind-scenes",
-    icon: "🎬",
-    accent: "#64748b",
-    accentDark: "#cbd5e1",
-    category: "hp-behind-scenes",
-  },
-  {
-    id: "jk-rowling",
-    name: "J.K. Rowling & Beyond",
-    tagline: "The writing story, Robert Galbraith, Lumos, and life after Hogwarts.",
-    href: "/trivia/jk-rowling",
-    icon: "🖋️",
-    accent: "#15803d",
-    accentDark: "#4ade80",
-    category: "jk-rowling",
+    categories: ["harry-potter", "fantastic-beasts", "cursed-child", "hp-behind-scenes", "jk-rowling"],
   },
 ];
 
-// Every themed (non-general) pack id doubles as its TriviaCategory — used to drive the
-// per-pack "answered" readout below without hardcoding one special case per pack.
-const THEMED_PACK_IDS = PACKS.filter((p) => p.category).map((p) => p.category as string);
+// The 5 Wizarding World sub-packs, all nested under the single Harry Potter pillar above
+// (its own hub-of-hubs lives at /trivia/wizarding-world) — used to drive the combined
+// "answered" readout without listing each sub-pack as its own top-level pillar here.
+const THEMED_PACK_IDS = PACKS.find((p) => p.id === "harry-potter")!.categories!;
 
 export default function TriviaUmbrellaPage() {
   const [stats, setStats] = useState<{ total: PackStats; byCategory: Record<string, PackStats> }>({
@@ -128,13 +89,13 @@ export default function TriviaUmbrellaPage() {
         <div className="mb-8">
           <h1 className="text-3xl font-semibold text-fuchsia-300">Trivia</h1>
           <p className="text-sm mt-1 text-fuchsia-200/60">
-            Six packs, one progress tracker — spaced-repetition review and daily challenges across all of them.
+            Two packs, one progress tracker — spaced-repetition review and daily challenges across both.
           </p>
           <Link
             href="/trivia/wizarding-world"
             className="inline-block text-xs mt-2 text-amber-300/80 hover:text-amber-200 transition-colors"
           >
-            🔗 Public link to send people — no login needed →
+            🔗 The Harry Potter pillar below is also the public link you can send people — no login needed →
           </Link>
         </div>
 
@@ -184,8 +145,8 @@ export default function TriviaUmbrellaPage() {
                   </p>
                   {mounted && (
                     <p className="text-[11px] mt-2 opacity-60">
-                      {pack.category
-                        ? `${stats.byCategory[pack.category]?.answered || 0} answered`
+                      {pack.categories
+                        ? `${pack.categories.reduce((sum, cat) => sum + (stats.byCategory[cat]?.answered || 0), 0)} answered`
                         : `${generalAnswered} answered`}
                     </p>
                   )}
