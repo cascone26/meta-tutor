@@ -1,6 +1,6 @@
 import PrintButton from "@/components/rca/PrintButton";
 import RcaClassBlock from "@/components/rca/RcaClassBlock";
-import { rcaClasses, rcaSchedule, getClosure, rcaEvents, centralToday } from "@/lib/rca";
+import { rcaClasses, rcaSchedule, getClosure, rcaEvents, centralToday, dateKey } from "@/lib/rca";
 import { blockStartMinutes } from "@/lib/rca-upcoming";
 
 // If Jacob's ever out, whoever covers needs enough context to actually run
@@ -11,14 +11,21 @@ export const dynamic = "force-dynamic";
 
 export default function SubstitutePage() {
   const today = centralToday();
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const weekday = today.toLocaleDateString("en-US", { weekday: "long" });
-  const dateLabel = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  // UTC getters — see today/page.tsx's identical fix (2026-12-03) for why a
+  // local getter on this UTC-anchored Date can silently roll back a day.
+  const todayKey = dateKey(today);
+  const weekday = today.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  const dateLabel = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
 
   const closure = getClosure(today);
   const event = rcaEvents.find((e) => e.date === todayKey);
+  // Only a fullDay event (all-staff training, no classes) actually cancels
+  // the day — a partial add-on like a staff meeting doesn't. Same fix as
+  // today/page.tsx's fullDayEvent and rca.ts's upcomingTeachingDates();
+  // this page had the same bare `!event` bug independently.
+  const fullDayEvent = event?.fullDay ? event : undefined;
   const isTeachingWeekday = weekday === "Monday" || weekday === "Thursday";
-  const isRealTeachingDay = isTeachingWeekday && !closure && !event;
+  const isRealTeachingDay = isTeachingWeekday && !closure && !fullDayEvent;
 
   const classes = isRealTeachingDay
     ? rcaClasses
