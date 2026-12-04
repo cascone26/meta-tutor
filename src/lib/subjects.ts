@@ -55,6 +55,16 @@ export const umbrellas: Umbrella[] = [
 
 export const subjects: Subject[] = [
   {
+    id: "devotions",
+    name: "Devotions",
+    tagline: "Personal novena & prayer companion — day-by-day novenas, feast days, patron saints",
+    href: "/devotions",
+    accent: "#d4a853",
+    accentDark: "#b8873a",
+    bg: "#120d08",
+    status: "live",
+  },
+  {
     id: "praxis",
     name: "Praxis",
     tagline: "GCU licensure exam prep — PRIORITY #1, Feb 1 2027 deadline. Practice banks + real ETS registration info",
@@ -123,7 +133,7 @@ export const subjects: Subject[] = [
 // Latin lives inside the RCA umbrella now (it's his actual RCA class, First Form
 // Latin 6) — /latin permanently redirects there via next.config.ts, kept in the
 // hub-shell prefix list so the redirect still gets the chrome-free treatment mid-flight.
-const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/latin", "/latin-lab", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
+const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
 
 export function isHubShellRoute(pathname: string): boolean {
   return HUB_SHELL_PREFIXES.some((p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")));

@@ -1,6 +1,5 @@
 // Active novena tracking — start date and completed days for in-progress novenas.
-// Favorites are handled separately by the existing stars.ts (SectionStar component),
-// keyed "novenas:<id>" — no need to duplicate that system here.
+// Own lane for the Devotions subject — not shared with Veritas's stars.ts/highlights.ts.
 
 export interface ActiveNovena {
   novenaId: string;
@@ -9,7 +8,7 @@ export interface ActiveNovena {
   startedVia: "manual" | "feast-countdown";
 }
 
-const ACTIVE_KEY = "veritas-active-novenas";
+const ACTIVE_KEY = "devotions-active-novenas";
 
 function today(): string {
   return new Date().toISOString().split("T")[0];

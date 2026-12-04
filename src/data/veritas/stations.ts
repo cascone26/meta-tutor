@@ -16,16 +16,6 @@ export interface Section {
 
 export const SECTIONS: Section[] = [
   {
-    id: "devotions",
-    label: "Devotions",
-    icon: "🙏",
-    glyph: "rings",
-    stations: [
-      { href: "/veritas/novenas", title: "Novenas", desc: "9, 33, and 54-day prayer plans with day-by-day prayers — start one, track your progress, star favorites", icon: "🙏", glyph: "rings" },
-      { href: "/veritas/calendar", title: "Feast Days & Patron Saints", desc: "A curated calendar of feasts and patronages, searchable by intention — \"lost causes,\" \"travelers,\" \"healing\"", icon: "📅", glyph: "frame" },
-    ],
-  },
-  {
     id: "ai-tools",
     label: "AI Tools",
     icon: "💬",
