@@ -1,5 +1,27 @@
 # Meta Tutor — Status
 
+## (Jacob) Praxis added to the hub landing page card registry (2026-12-04)
+Follow-up to the same-day "Praxis made top-level nav" entry below: that shipped the Nav.tsx tab and
+the registration-info section, but Jacob reported "its not here" when looking at the root `/` hub
+("Where to today?") — the actual page he opens daily. Root cause: Praxis was never added to
+`src/lib/subjects.ts` (`subjects`/`umbrellas` — the registry `HubContent.tsx` renders cards from).
+It's had its own route since September but was never wired into this separate card list, so the page
+worked fine but was invisible from the front door.
+
+**Shipped:** new `subjects` entry (`id: "praxis"`, status `live`, red accent `#c85050` matching the
+deadline-urgency styling already in the Praxis hub page), positioned right after the umbrella cards.
+
+**Proof pointers:** `npx tsc --noEmit` clean. Own-eyes screenshot of the live local-dev hub render
+(`~/estate/data/renders/mt-hub-praxis2.png`) — card renders correctly, red dot, link works. Shipped
+via branch → PR #53 → CI green → merged to `main` with `--admin`. **Production verify done without
+a browser**: built `opennextjs-cloudflare build` in an isolated `git worktree` (kept separate from the
+main checkout, which had a concurrent in-progress Devotions refactor sitting uncommitted — never
+touched it), found the exact chunk hash containing the new card's tagline text, confirmed it 404'd on
+`tutor.lessondraft.com` (not deployed yet), ran the documented `wrangler deploy --dry-run` → real
+`wrangler deploy` flow from that same worktree, then re-fetched the same chunk URL from production and
+grepped it for the real tagline text — byte-exact match confirms this specific change is live, not
+assumed from a successful merge.
+
 ## (Jacob) Novenas & Feast Day calendar added as its own "Devotions" category in Veritas (2026-12-03)
 Jacob asked for a personal Catholic novena/prayer app — reminders, favorites, feast days, patron
 saints, a sense of what's "worth praying right now" vs. evergreen fallbacks — instead of the paid,
