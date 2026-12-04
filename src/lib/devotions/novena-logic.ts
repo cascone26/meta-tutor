@@ -2,8 +2,8 @@
 // novena countdowns, and the user's own in-progress novenas into one ranked
 // list of suggestions.
 
-import { NOVENAS, Novena } from "@/data/veritas/novenas";
-import { FEAST_CALENDAR, FeastEntry } from "@/data/veritas/feast-calendar";
+import { NOVENAS, Novena } from "@/lib/devotions-content/novenas";
+import { FEAST_CALENDAR, FeastEntry } from "@/lib/devotions-content/feast-calendar";
 import { getActiveNovenas, currentDayNumber, ActiveNovena } from "./novena-progress";
 
 function mmdd(d: Date): string {
