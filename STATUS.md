@@ -1,5 +1,28 @@
 # Meta Tutor — Status
 
+## (Jacob) Devotions moved out of Veritas — now its own top-level subject (2026-12-04)
+Follow-up correction to the 2026-12-03 "Novenas & Feast Day calendar" entry below: that shipped
+Devotions nested inside Veritas's sidebar as a new "Devotions" section. Jacob clarified he wanted it
+as its own card on the hub — a sibling to Veritas/Trivia/Chess/Praxis, not folded into Veritas.
+
+**Shipped:** moved everything to `/devotions`, its own lane per this repo's lane-separation
+convention — `src/app/devotions/` (own `layout.tsx` with a candlelight gold-on-black scoped theme,
+distinct from Veritas's amber-on-stone and Guitar's wood tones; own `DevotionsNav`), `src/lib/devotions/`
+(novena progress + its own favorites store, not shared with Veritas's `stars.ts`), `src/lib/devotions-content/`
+(the novenas + feast-calendar data, moved not duplicated). Registered as a new `subject` in
+`src/lib/subjects.ts` so it shows up as its own card on the root hub, and added to
+`HUB_SHELL_PREFIXES` for the chrome-free treatment. Deleted the old `/veritas/novenas*` and
+`/veritas/calendar` routes and the "Devotions" section from `src/data/veritas/stations.ts` — one
+canonical home, not two.
+
+**Proof pointers:** `npx tsc --noEmit` and `npm run build` clean (new `/devotions`, `/devotions/novenas`,
+`/devotions/novenas/[id]`, `/devotions/calendar` routes compile; old Veritas-nested routes gone from
+the build output). PR #55, CI green, merged to `main`, deployed via `wrangler deploy` to
+`meta-tutor-workers.meta-tutor.workers.dev` (same Worker `tutor.lessondraft.com` points at — confirmed
+both respond identically post-deploy). Verified with real screenshots (own eyes) via local dev +
+`x-dev-preview`: Devotions now renders as its own card on the root hub between Trivia and Praxis,
+exactly matching the layout of the other top-level subjects.
+
 ## (Jacob) Praxis added to the hub landing page card registry (2026-12-04)
 Follow-up to the same-day "Praxis made top-level nav" entry below: that shipped the Nav.tsx tab and
 the registration-info section, but Jacob reported "its not here" when looking at the root `/` hub
