@@ -55,6 +55,16 @@ export const umbrellas: Umbrella[] = [
 
 export const subjects: Subject[] = [
   {
+    id: "praxis",
+    name: "Praxis",
+    tagline: "GCU licensure exam prep — PRIORITY #1, Feb 1 2027 deadline. Practice banks + real ETS registration info",
+    href: "/praxis",
+    accent: "#c85050",
+    accentDark: "#e07a7a",
+    bg: "#1a1010",
+    status: "live",
+  },
+  {
     id: "metaphysics",
     name: "Thomistic Metaphysics",
     tagline: "Active-recall study assistant for Cris's course",
