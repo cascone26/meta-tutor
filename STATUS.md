@@ -1,5 +1,43 @@
 # Meta Tutor — Status
 
+## (Jacob) Novenas & Feast Day calendar added as its own "Devotions" category in Veritas (2026-12-03)
+Jacob asked for a personal Catholic novena/prayer app — reminders, favorites, feast days, patron
+saints, a sense of what's "worth praying right now" vs. evergreen fallbacks — instead of the paid,
+feature-thin novena apps on the App Store. First built it into the standalone Veritas app
+(`~/projects/veritas`), then Jacob redirected: put it in Meta Tutor instead, in its own category.
+
+Found that Meta Tutor already mirrors Veritas under `/veritas` (`src/data/veritas/stations.ts` SECTIONS
++ `VeritasSidebar`), with a reusable favorites system (`src/lib/veritas/stars.ts` + `SectionStar`) — so
+this landed as a new **"Devotions"** section in `stations.ts`, reusing that star system instead of
+building another one.
+
+**Shipped:**
+- `src/data/veritas/novenas.ts` — 12 full novenas (9/33/54-day), each with real day-by-day prayers and
+  reflections: Immaculate Conception, Miraculous Medal, St. Jude, Divine Mercy, Sacred Heart,
+  St. Anthony, Guadalupe, Christmas, St. Joseph, Holy Spirit, Mary Undoer of Knots, St. Rita, St. Anne,
+  and the 54-Day Rosary Novena.
+- `src/data/veritas/feast-calendar.ts` — curated ~150-entry feast/patron-saint calendar (explicitly
+  labeled as curated, not the full 365-day General Roman Calendar), searchable by patronage.
+- `src/lib/veritas/novena-logic.ts` — the "worth praying right now" engine: surfaces today's feast,
+  any feast-anchored novena currently inside its countdown window (verified live 2026-12-03: correctly
+  showed both the Immaculate Conception novena at day 6/9 and the Guadalupe novena at day 2/9, since
+  their windows overlap this week), the user's own manually-started novenas, and a rotating evergreen
+  pick when nothing's time-sensitive.
+- `src/lib/veritas/novena-progress.ts` — start/stop a novena, mark days complete, resume where you
+  left off.
+- New routes: `/veritas/novenas` (Today/Browse/Favorites hub), `/veritas/novenas/[id]` (day-by-day
+  runner), `/veritas/calendar` (Today/By Month/Find-a-Patron/Favorites).
+
+**Proof pointers:** `npx tsc --noEmit` and `npm run build` both clean (new routes compile:
+`/veritas/novenas`, `/veritas/novenas/[id]`, `/veritas/calendar`). Shipped via branch →
+PR #51 → CI green (`build` check passed) → merged to `main` with `--admin` (own-lane work, per this
+file's documented merge policy) → `opennextjs-cloudflare build` → `wrangler deploy --dry-run` →
+real `wrangler deploy` to `meta-tutor-workers.meta-tutor.workers.dev`. Verified with real screenshots
+(own eyes, not a third-party vision proxy) via local dev + the existing `x-dev-preview` bypass before
+and after merge — sidebar shows the new "Devotions" category above "AI Tools", the Today tab's live
+countdown logic is correct, the runner page's day picker/star/progress controls all render and match
+the app's existing dark/gold theme exactly.
+
 ## (Jacob) Praxis made top-level nav + real-exam registration info section (2026-12-03)
 Jacob flagged Praxis as PRIORITY #1 (GCU's Fall 2027 Student Teaching Checklist email landed same
 day, Content Knowledge Exams still the one open item, no extensions). The practice engine itself was
