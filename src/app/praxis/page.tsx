@@ -194,6 +194,8 @@ export default function PraxisPage() {
           <p style={{ color: "var(--muted)", fontSize: 14, marginTop: 10 }}>{sessionsSummary}</p>
         </header>
 
+        <RegisterInfo days={days} />
+
         {/* session controls */}
         <div
           style={{
@@ -512,6 +514,100 @@ const ghostBtn: React.CSSProperties = {
   fontSize: 14,
   cursor: "pointer",
 };
+
+// ─── real-exam registration info (verified against ets.org + the GCU FEC email, 2026-12-03) ──
+const PRAXIS_FEES: { code: string; name: string; fee: number }[] = [
+  { code: "7002", name: "Teaching Reading", fee: 85 },
+  { code: "7003", name: "Mathematics", fee: 64 },
+  { code: "7004", name: "Social Studies", fee: 64 },
+  { code: "7005", name: "Science", fee: 64 },
+];
+const PRAXIS_BUNDLE_FEE = 220; // all 4 registered together, same ETS appointment window
+const PRAXIS_SEPARATE_TOTAL = PRAXIS_FEES.reduce((sum, t) => sum + t.fee, 0);
+
+function RegisterInfo({ days }: { days: number }) {
+  const urgent = days <= 60;
+  return (
+    <div
+      style={{
+        background: urgent ? "rgba(200,80,80,0.08)" : "var(--surface)",
+        border: `1px solid ${urgent ? "rgba(200,80,80,0.35)" : "var(--border)"}`,
+        borderRadius: 14,
+        padding: "1.15rem 1.25rem",
+        marginBottom: "1.5rem",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
+        <span style={{ fontWeight: 700, fontSize: 16 }}>Register for the real exam — this is the open item</span>
+        <a
+          href="https://praxis.ets.org/test-taker/register-process.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ ...primaryBtn, textDecoration: "none", display: "inline-block" }}
+        >
+          Register on ETS.org →
+        </a>
+      </div>
+
+      {urgent && (
+        <p style={{ fontSize: 13, color: "#c85050", fontWeight: 600, marginTop: 10, marginBottom: 0 }}>
+          A failed subtest means a 30-day wait to retake + up to 6 weeks for the score report. With {days} days
+          left, sit for all 4 subtests as soon as a seat is open — a first-attempt fail discovered late can
+          blow past Feb 1 before a retake score could land.
+        </p>
+      )}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 18, marginTop: 14 }}>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            How much
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.6, color: "var(--foreground)" }}>
+            {PRAXIS_FEES.map((t) => (
+              <li key={t.code}>
+                {t.code} {t.name} — ${t.fee}
+              </li>
+            ))}
+          </ul>
+          <p style={{ fontSize: 13, marginTop: 6, marginBottom: 0 }}>
+            <strong>${PRAXIS_BUNDLE_FEE} if all 4 are registered together</strong> (vs ${PRAXIS_SEPARATE_TOTAL}
+            booked separately) — same ETS checkout, same or different appointment dates.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Where
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            Nearest centers: <strong>Overland Park, KS</strong> (APCN-5338, 11880 College Blvd) or an
+            ETS-authorized center on the Kansas City, MO side. Pick the exact seat/date by city or ZIP during
+            checkout at ets.org/praxis — availability varies by week.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            How
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            Register/schedule online at ets.org/praxis (phone registration adds a $35 surcharge). After
+            passing, upload the official score report yourself — GCU Portal → Upload Documents →
+            Content Knowledge Exam Upload. ETS only sends GCU a pass/fail flag, not the score report itself.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Fee waiver
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            ETS waives one Subject Assessment/year if you're on financial aid with a FAFSA EFC ≤ $3,000 — form
+            + current Enrollment Verification Certificate to PraxisFeeWaiver@ets.org. One-per-year, limited
+            slots per test date, first-come.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Control({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -1,5 +1,31 @@
 # Meta Tutor — Status
 
+## (Jacob) Praxis made top-level nav + real-exam registration info section (2026-12-03)
+Jacob flagged Praxis as PRIORITY #1 (GCU's Fall 2027 Student Teaching Checklist email landed same
+day, Content Knowledge Exams still the one open item, no extensions). The practice engine itself was
+already built (2026-09-04, see below) — what was missing was the actual exam-logistics info (when/
+where/how much/how to register), so Jacob had to leave the app to find it.
+
+**Shipped:**
+- `/praxis` moved from the "More" overflow menu into the main top nav (`src/components/Nav.tsx`) so
+  it's never more than one tap away.
+- New `RegisterInfo` section at the top of the Praxis hub (`src/app/praxis/page.tsx`) — real,
+  verified logistics, not practice content: per-subtest fees (7002 $85, 7003/7004/7005 $64 each,
+  $220 bundled vs $277 separate), nearest test centers (Overland Park KS + KC-MO ETS sites),
+  registration flow (ets.org/praxis, $35 phone-registration surcharge, self-upload of the official
+  score report to GCU Portal since ETS only sends GCU a pass/fail flag), and the ETS fee-waiver
+  program (FAFSA EFC ≤ $3,000, one/year, first-come). Verified via WebSearch against praxis.ets.org
+  pages directly, not recalled from memory. Urgency banner (red, shows when ≤60 days to deadline)
+  spells out the retake-math risk: 30-day retake wait + up to 6-week score turnaround means a late
+  first-attempt fail can blow past Feb 1.
+- Checked Gmail for any existing ETS/Praxis registration confirmation — **none found**. Confirmed via
+  live inbox search, not assumed: Jacob has not yet registered for any of the 4 subtests.
+
+**Proof pointers:** `npx tsc --noEmit` clean. `npm run build` — `/praxis` compiles, no errors.
+Own-eyes screenshot via the `x-dev-preview` bypass in `src/proxy.ts` (local dev server, port 4178):
+`~/estate/data/renders/mt-praxis-info3.png` — info card renders correctly, nav tab shows Praxis
+active, no layout overlap, dark theme consistent.
+
 ## (Jacob) RCA week-ahead day-selection bug fix + checkable pacing + Latin grammar reorganized into class-page tabs — thirteenth manual `wrangler deploy` (2026-12-03)
 Jacob reported `/rca/week` "showing stuff for next week when it should be showing me stuff for
 tomorrow and for Thursday." Root cause was two real bugs, not one: (1) the day-picker claimed the
