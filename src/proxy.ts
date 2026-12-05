@@ -40,6 +40,11 @@ export const config = {
   // every page, forever. Found 2026-10-09 by actually driving the live app as Jacob and
   // watching the real console, not from a build/typecheck pass. Manifest content itself
   // (app name, icons, theme color) isn't sensitive — no reason it needs auth at all.
+  // devotions-sw.js excluded for the exact same reason as manifest.webmanifest above:
+  // navigator.serviceWorker.register() can't follow a redirect either — a service worker
+  // script fetch behind a 302-to-/login fails registration outright (confirmed live,
+  // "The script resource is behind a redirect, which is disallowed."), and the script's
+  // content (generic cache-the-shell logic) isn't sensitive enough to need auth anyway.
   // Everything else still gets the login redirect.
-  matcher: ["/((?!api/auth|api/preclass-brief|manifest.webmanifest|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|chi-rho.png|rca-logo.png|login).*)"],
+  matcher: ["/((?!api/auth|api/preclass-brief|manifest.webmanifest|devotions-sw.js|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|chi-rho.png|rca-logo.png|login).*)"],
 };

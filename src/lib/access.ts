@@ -44,6 +44,7 @@ export const JACOB_ONLY_PREFIXES = [
   "/rca",
   "/riemann",
   "/trivia",
+  "/praxis",
   "/api/rca-chat",
   "/api/rca-grading",
   "/api/rca-pacing",

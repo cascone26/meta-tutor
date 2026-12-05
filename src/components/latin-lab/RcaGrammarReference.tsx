@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ALL_CHARTS,
   familyOf,
@@ -28,8 +28,11 @@ import { useRcaPacingOffsets } from "@/lib/rca-pacing-client";
 // more organized! and better sections and searches") — same structure as the
 // light-themed GrammarReferenceBrowser (components/rca/), just reskinned for
 // Latin Lab's dark palette per this file's own long-standing convention.
-export default function RcaGrammarReference() {
-  const [search, setSearch] = useState("");
+export default function RcaGrammarReference({ initialSearch }: { initialSearch?: string } = {}) {
+  const [search, setSearch] = useState(initialSearch ?? "");
+  useEffect(() => {
+    if (initialSearch !== undefined) setSearch(initialSearch);
+  }, [initialSearch]);
   const q = search.trim().toLowerCase();
 
   // Which family(s) the real lesson pointer says RCA is on RIGHT NOW — same

@@ -53,6 +53,24 @@ html, body {
      edge-bleeding decorative shapes were adding real horizontal scroll to
      the whole page. */
   overflow-x: hidden;
+  /* Every subject's scroll container is a nested div (h-full overflow-y-auto),
+     not html/body itself — without this, overscrolling past the top/bottom of
+     one of those inner containers chains into the outer page and can rubber-
+     band/jump the whole h-dvh shell on mobile. Scoped to y only so horizontal
+     swipe-navigation gestures (back/forward) still work normally. */
+  overscroll-behavior-y: none;
+}
+
+/* iOS Safari auto-zooms the whole page in when a focused input/textarea/select
+   renders below 16px, then frequently fails to zoom back out cleanly afterward
+   inside this app's fixed-height (h-dvh) shell — the page is left stuck zoomed
+   in with scrolling that no longer tracks right until the user manually pinches
+   back out. This was happening throughout the app since most inputs use the
+   13-14px text sizes the rest of the UI uses. Forcing a 16px floor on every
+   form control removes the zoom trigger at the source instead of chasing it
+   component by component. */
+input, textarea, select {
+  font-size: max(16px, 1em);
 }
 
 body {

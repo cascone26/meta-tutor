@@ -1,3 +1,5 @@
+export type SubjectSection = "priority" | "faith" | "enrichment";
+
 export type Subject = {
   id: string;
   name: string;
@@ -7,9 +9,22 @@ export type Subject = {
   accentDark: string;
   bg: string;
   status: "live" | "building";
+  /** Which labeled subsection this renders under on the hub. */
+  section: SubjectSection;
   /** Route stays live (Cris can still use /metaphysics directly) — just not listed on Jacob's hub. */
   hiddenFromHub?: boolean;
 };
+
+// Hub subsection labels/order (Jacob, 2026-12-05: the hub had grown into one flat
+// undifferentiated list of subjects — "better organization and subsections").
+// Priority leads because it's deadline-driven (Praxis/Feb 1 2027); Faith and
+// Enrichment are stable, lower-pressure categories.
+export const SECTION_META: Record<SubjectSection, { label: string }> = {
+  priority: { label: "Priority" },
+  faith: { label: "Faith" },
+  enrichment: { label: "Enrichment" },
+};
+export const SECTION_ORDER: SubjectSection[] = ["priority", "faith", "enrichment"];
 
 // An "umbrella" owns multiple stations under one roof (e.g. RCA owns 10 classes) and
 // has its own sub-landing page, distinct from a standalone single-station subject above.
@@ -55,16 +70,6 @@ export const umbrellas: Umbrella[] = [
 
 export const subjects: Subject[] = [
   {
-    id: "devotions",
-    name: "Devotions",
-    tagline: "Personal novena & prayer companion — day-by-day novenas, feast days, patron saints",
-    href: "/devotions",
-    accent: "#d4a853",
-    accentDark: "#b8873a",
-    bg: "#120d08",
-    status: "live",
-  },
-  {
     id: "praxis",
     name: "Praxis",
     tagline: "GCU licensure exam prep — PRIORITY #1, Feb 1 2027 deadline. Practice banks + real ETS registration info",
@@ -73,6 +78,18 @@ export const subjects: Subject[] = [
     accentDark: "#e07a7a",
     bg: "#1a1010",
     status: "live",
+    section: "priority",
+  },
+  {
+    id: "devotions",
+    name: "Devotions",
+    tagline: "Personal novena & prayer companion — day-by-day novenas, feast days, patron saints",
+    href: "/devotions",
+    accent: "#d4a853",
+    accentDark: "#b8873a",
+    bg: "#120d08",
+    status: "live",
+    section: "faith",
   },
   {
     id: "metaphysics",
@@ -83,6 +100,7 @@ export const subjects: Subject[] = [
     accentDark: "#a594c0",
     bg: "#f8f7f4",
     status: "live",
+    section: "faith",
     hiddenFromHub: true,
   },
   {
@@ -94,6 +112,7 @@ export const subjects: Subject[] = [
     accentDark: "#6fae82",
     bg: "#0f1a14",
     status: "building",
+    section: "enrichment",
   },
   {
     id: "riemann",
@@ -104,6 +123,7 @@ export const subjects: Subject[] = [
     accentDark: "#e0c07a",
     bg: "#141a2e",
     status: "live",
+    section: "enrichment",
   },
   {
     id: "latin-lab",
@@ -114,6 +134,7 @@ export const subjects: Subject[] = [
     accentDark: "#c17a3a",
     bg: "#1a1410",
     status: "live",
+    section: "enrichment",
   },
   {
     id: "guitar",
@@ -124,6 +145,7 @@ export const subjects: Subject[] = [
     accentDark: "#d9a05c",
     bg: "#1a1410",
     status: "live",
+    section: "enrichment",
   },
 ];
 
@@ -133,7 +155,7 @@ export const subjects: Subject[] = [
 // Latin lives inside the RCA umbrella now (it's his actual RCA class, First Form
 // Latin 6) — /latin permanently redirects there via next.config.ts, kept in the
 // hub-shell prefix list so the redirect still gets the chrome-free treatment mid-flight.
-const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
+const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/praxis", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
 
 export function isHubShellRoute(pathname: string): boolean {
   return HUB_SHELL_PREFIXES.some((p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")));
