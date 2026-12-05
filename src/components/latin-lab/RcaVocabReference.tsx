@@ -13,6 +13,7 @@ import {
   type LatinItem,
 } from "@/lib/rca-content/latin-core";
 import { slugify } from "@/lib/audio-slug";
+import { fuzzyIncludes } from "@/lib/fuzzy-search";
 
 // RCA's actual vocabulary (word + meaning), as opposed to RcaGrammarReference's
 // paradigm CHARTS (declension/conjugation endings) — the piece Jacob flagged as
@@ -50,14 +51,12 @@ export default function RcaVocabReference({ initialSearch }: { initialSearch?: s
   const sections = useMemo(() => {
     return SECTIONS.map((sec) => ({
       label: sec.label,
-      items: sec.items.filter(
-        (it) => !q || it.latin.toLowerCase().includes(q) || it.english.toLowerCase().includes(q) || it.note?.toLowerCase().includes(q)
-      ),
+      items: sec.items.filter((it) => !q || fuzzyIncludes(`${it.latin} ${it.english} ${it.note ?? ""}`, q)),
     })).filter((s) => s.items.length > 0);
   }, [q]);
 
   const pronunciationMatches = useMemo(
-    () => (q ? pronunciationRules.filter((r) => r.letter.toLowerCase().includes(q) || r.example.toLowerCase().includes(q)) : []),
+    () => (q ? pronunciationRules.filter((r) => fuzzyIncludes(`${r.letter} ${r.example} ${r.ecclesiastical}`, q)) : []),
     [q]
   );
 
