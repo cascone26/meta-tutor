@@ -33,3 +33,6 @@ export const StarFilledIcon = ({ size = 18, className }: IconProps) => (
 export const StarOutlineIcon = ({ size = 18, className }: IconProps) => (
   <svg {...base(size)} className={className}><path d="M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.1 5.9 20.7l1.5-6.7-5.1-4.6 6.8-.7z" /></svg>
 );
+export const ScrollIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><path d="M6 4h11a2.5 2.5 0 0 1 2.5 2.5V18a2 2 0 0 1-2 2H8" /><path d="M6 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2" /><path d="M8 9h7M8 13h7" /></svg>
+);

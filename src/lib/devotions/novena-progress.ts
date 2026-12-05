@@ -6,6 +6,7 @@ export interface ActiveNovena {
   startDate: string; // YYYY-MM-DD, the date day 1 was started/marked
   completedDays: number[];
   startedVia: "manual" | "feast-countdown";
+  intention?: string;
 }
 
 const ACTIVE_KEY = "devotions-active-novenas";
@@ -33,12 +34,31 @@ export function getActiveNovena(novenaId: string): ActiveNovena | undefined {
   return getActiveNovenas().find((n) => n.novenaId === novenaId);
 }
 
-export function startNovena(novenaId: string, startedVia: ActiveNovena["startedVia"] = "manual"): ActiveNovena {
+export function startNovena(
+  novenaId: string,
+  startedVia: ActiveNovena["startedVia"] = "manual",
+  intention?: string
+): ActiveNovena {
   const list = getActiveNovenas().filter((n) => n.novenaId !== novenaId);
-  const entry: ActiveNovena = { novenaId, startDate: today(), completedDays: [], startedVia };
+  const entry: ActiveNovena = { novenaId, startDate: today(), completedDays: [], startedVia, intention };
   list.push(entry);
   saveActiveNovenas(list);
   return entry;
+}
+
+export function setIntention(novenaId: string, intention: string) {
+  const list = getActiveNovenas();
+  const entry = list.find((n) => n.novenaId === novenaId);
+  if (entry) {
+    entry.intention = intention;
+    saveActiveNovenas(list);
+  }
+}
+
+// All days present and marked done — the point at which the day-runner offers
+// to close out the novena and record how (if at all) it was answered.
+export function isNovenaComplete(entry: ActiveNovena, lengthDays: number): boolean {
+  return entry.completedDays.length >= lengthDays;
 }
 
 export function markDayComplete(novenaId: string, day: number) {
