@@ -1,5 +1,52 @@
 # Meta Tutor — Status
 
+## (Jacob) Hub v2 (no "Umbrella", icons), fuzzy search, Latin Lab dashboard rebuild — fifteenth manual `wrangler deploy` (2026-12-05)
+Same-day follow-up to the entry directly below: "front page still needs to be better... try a better
+format/organizational look", a smart/typo-tolerant search ask ("even if im off in the search... idk
+like tags or just smart search or however"), and the Latin Lab tab needing to be "way more in depth
+overall... doesnt have good sections, and just doesnt make me want to come back." Plus two small
+direct asks: drop the "Building" tag from Chess, and reconsider the "Umbrella" label ("honestly a
+little confusing bc it doesnt rly mean anything").
+
+**Hub v2**: merged the separate `umbrellas`/`subjects` lists in `src/lib/subjects.ts` into one
+`Subject` type and dropped the "Umbrella" badge entirely — Regina Caeli got its own new "Teaching"
+section (it's his actual job, deserves top billing on its own terms, not a structural "owns multiple
+sub-pages" label), Veritas folded into Faith, Trivia folded into Enrichment. Single-item sections
+(Teaching, Priority) render as a bigger hero card; multi-item sections (Faith, Enrichment) render as
+a responsive 2-col grid instead of one long stacked list. Added a small monoline SVG icon per subject
+(`SubjectIcon` in `HubContent.tsx`) — was a plain colored dot everywhere, which read flat regardless
+of how the cards were grouped. Chess's status flipped `building` → `live`.
+
+**Smart/fuzzy search** (`src/lib/fuzzy-search.ts`, new): exact-substring fast path, then per-word
+bounded-Levenshtein typo tolerance scaled to word length, then a small synonym table for
+study-domain terms ("cases" finds declension charts, "verb" finds conjugation entries) — gives
+"idk like tags or just smart search or however" real coverage without hand-tagging every chart/vocab/
+unit record. Wired into `RcaGrammarReference` and `RcaVocabReference`'s own search boxes and the
+Latin Lab top-level search. **Caught a real bug before shipping, via screenshot not just re-reading
+the code**: the first version let a short connector word ("the", "in", "et") match as a coincidental
+substring of ANY long garbage query, so literally typing "xyzqwerty" returned real results — fixed
+with a minimum-length guard before substring matching kicks in, reverified with both nonsense and
+real queries post-fix.
+
+**Latin Lab rebuilt as a dashboard**: the page used to drop straight into reading Unit 1 with 7 flat
+tabs always visible — no overview, no sense of progress, nothing pulling you back in. Now defaults to
+a home view: real stat tiles (mastered/due/accuracy — read from the existing `/api/latin-progress`
+endpoint, no new tracking added), a "Continue" card that remembers your last unit
+(`localStorage["latin-lab-last-unit"]`), a full browsable 10-unit list instead of a cramped
+horizontal-scroll pill row, and two new grouped sections ("Reference Library": RCA Grammar + RCA
+Vocab; "Practice & Progress": vocab review/progress/timeline). Entering any view now shows a
+"← Latin Lab" breadcrumb plus a small section-scoped sub-nav (2-3 tabs, not one flat 7-wide row) —
+the actual fix for "doesn't have good sections." The unified search bar stays visible across every
+view, not just the home dashboard, per the "even if im off" ask applying everywhere, not just one tab.
+
+**Proof pointers**: `npx tsc --noEmit` and `npm run build` both clean. Own-eyes screenshots (desktop +
+mobile) of the new hub, and Latin Lab's home/grammar/vocab/unit-read/practice views plus the fuzzy
+search dropdown for a typo ("declenson"), a synonym ("cases"), an exact word ("agricola"), and a
+nonsense negative-control query ("xyzqwerty") both before and after the substring-guard fix. PR #60,
+CI green, merged to `main` with `--admin`. Deployed via the same `opennextjs-cloudflare build` →
+`wrangler deploy --dry-run` → real `wrangler deploy` flow from a fresh isolated worktree — confirmed
+the new chunk 404'd pre-deploy, byte-exact match on the same chunk post-deploy.
+
 ## (Jacob) Hub reorg, Praxis isolation fix, mobile zoom fix, Latin Lab RCA vocab+search — fourteenth manual `wrangler deploy` (2026-12-05)
 Follow-up ask, same day as the Devotions redesign below: "time to finally update the front page...
 better organization and subsections", a general health/bug check (specifically called out: mobile
