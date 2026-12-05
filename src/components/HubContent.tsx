@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { subjects, umbrellas, SECTION_ORDER, SECTION_META } from "@/lib/subjects";
+import { subjects, SECTION_ORDER, SECTION_META, type Subject, type SubjectSection } from "@/lib/subjects";
 
 type ThemeId = "dark" | "light";
 
@@ -33,6 +33,14 @@ const THEMES: Record<ThemeId, {
 };
 
 const THEME_KEY = "hub-theme";
+
+// Sections with exactly one live item today render as a single full-width "hero"
+// card (bigger, gradient-tinted) instead of squeezing into the 2-col grid the
+// multi-item sections use — gives Teaching/Priority the visual weight a
+// job-deadline and a licensure deadline deserve, same treatment the old
+// "Umbrella" cards had before that label got dropped (2026-12-05: "the umbrella
+// term is honestly a little confusing bc it doesnt rly mean anything").
+const HERO_SECTIONS = new Set<SubjectSection>(["teaching", "priority"]);
 
 export default function HubContent({ firstName }: { firstName: string | null }) {
   const [theme, setTheme] = useState<ThemeId>("dark");
@@ -66,6 +74,11 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
     items: visibleSubjects.filter((s) => s.section === id),
   })).filter((s) => s.items.length > 0);
 
+  // Flat running index across every section's cards, capped, so a long section's
+  // last card still reveals within the page's own "loaded" window instead of
+  // fading in over a second-plus.
+  let cardIndex = 0;
+
   return (
     <div
       className="h-full overflow-y-auto relative flex items-center justify-center px-4 py-14"
@@ -85,7 +98,7 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
         {theme === "dark" ? <MoonIcon color={t.toggleIcon} /> : <SunIcon color={t.toggleIcon} />}
       </button>
 
-      <div className="w-full max-w-2xl relative z-10">
+      <div className="w-full max-w-3xl relative z-10">
         <div className="text-center mb-8" style={{ animation: "fadeUpIn 0.7s cubic-bezier(0.16,1,0.3,1) both" }}>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: t.eyebrow }}>
             Meta Tutor
@@ -109,7 +122,7 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
 
         <Link
           href="/learner-profile"
-          className="group flex items-center justify-center gap-2 rounded-full px-4 py-2 mb-5 text-xs font-medium transition-all duration-300 mx-auto w-fit"
+          className="group flex items-center justify-center gap-2 rounded-full px-4 py-2 mb-7 text-xs font-medium transition-all duration-300 mx-auto w-fit"
           style={{ background: t.cardBg, border: `1px solid ${t.cardBorder}`, color: t.muted }}
         >
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#8a9bd8", boxShadow: "0 0 8px #8a9bd8" }} />
@@ -117,124 +130,110 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
           <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
         </Link>
 
-        {umbrellas.length > 0 && (
-          <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-2 px-1" style={{ color: t.eyebrow }}>
-              Hubs
-            </p>
-            <div className="grid gap-3">
-            {umbrellas.map((u, i) => (
-              <Link
-                key={u.id}
-                href={u.href}
-                className="group relative flex items-center justify-between rounded-2xl px-6 py-5 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
-                style={{
-                  background: `linear-gradient(135deg, ${u.accent}22 0%, ${t.cardBg} 100%)`,
-                  border: `1px solid ${u.accent}55`,
-                  backdropFilter: "blur(16px)",
-                  animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
-                  animationDelay: `${140 + i * 90}ms`,
-                  boxShadow: `0 0 0 rgba(0,0,0,0)`,
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `0 12px 40px -8px ${u.accent}55`)}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = `0 0 0 rgba(0,0,0,0)`)}
-              >
-                <div className="flex items-center gap-4">
-                  <span
-                    className="w-3 h-3 rounded-full shrink-0 transition-transform duration-300 group-hover:scale-125"
-                    style={{ background: u.accentDark, boxShadow: `0 0 14px ${u.accent}` }}
-                  />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-base">{u.name}</span>
-                      <span
-                        className="text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide"
-                        style={{ background: `${u.accent}33`, color: u.accentDark }}
-                      >
-                        Umbrella
-                      </span>
-                    </div>
-                    <p className="text-xs mt-1" style={{ color: t.muted }}>{u.tagline}</p>
-                  </div>
-                </div>
-                <span className="text-lg transition-transform duration-300 group-hover:translate-x-1" style={{ color: u.accentDark }}>
-                  →
-                </span>
-              </Link>
-            ))}
-            </div>
-          </div>
-        )}
-
-        {(() => {
-          // Flat running index across every section's cards — capped stagger so the
-          // last card on a long hub (Enrichment, 4 items deep) still reveals well
-          // within the page's own "loaded" window instead of fading in over a
-          // second-plus (found via a real screenshot: Riemann/Latin Lab/Guitar were
-          // still at opacity:0 at the 400ms mark because the old per-section formula
-          // multiplied delay by section index).
-          let cardIndex = 0;
-          return sections.map((sec) => (
-            <div key={sec.id} className="mb-6 last:mb-0">
+        {sections.map((sec) => {
+          const isHero = HERO_SECTIONS.has(sec.id) && sec.items.length === 1;
+          return (
+            <div key={sec.id} className="mb-7 last:mb-0">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] mb-2 px-1" style={{ color: t.eyebrow }}>
                 {sec.label}
               </p>
-              <div className="grid gap-3">
+              <div className={isHero ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
                 {sec.items.map((s) => {
                   const i = cardIndex++;
-                  return (
-                <Link
-                  key={s.id}
-                  href={s.href}
-                  className="group relative flex items-center justify-between rounded-2xl px-6 py-4 transition-all duration-300 hover:-translate-y-1"
-                  style={{
-                    background: t.cardBg,
-                    border: `1px solid ${t.cardBorder}`,
-                    backdropFilter: "blur(12px)",
-                    animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
-                    animationDelay: `${140 + Math.min(umbrellas.length + i, 8) * 55}ms`,
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = `${s.accent}88`;
-                    e.currentTarget.style.boxShadow = `0 12px 32px -10px ${s.accent}66`;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = t.cardBorder;
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
-                >
-                  <div className="flex items-center gap-4">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0 transition-transform duration-300 group-hover:scale-125"
-                      style={{ background: s.accentDark, boxShadow: `0 0 10px ${s.accent}` }}
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm">{s.name}</span>
-                        {s.status === "building" && (
-                          <span
-                            className="text-[10px] px-1.5 py-0.5 rounded-full font-medium uppercase tracking-wide"
-                            style={{ background: t.badgeBg, color: t.badgeText }}
-                          >
-                            Building
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs mt-0.5" style={{ color: t.muted }}>{s.tagline}</p>
-                    </div>
-                  </div>
-                  <span className="text-sm opacity-40 group-hover:opacity-90 transition-all duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
-                    →
-                  </span>
-                </Link>
+                  const delay = `${140 + Math.min(i, 8) * 55}ms`;
+                  return isHero ? (
+                    <HeroCard key={s.id} s={s} t={t} delay={delay} />
+                  ) : (
+                    <SubjectCard key={s.id} s={s} t={t} delay={delay} />
                   );
                 })}
               </div>
             </div>
-          ));
-        })()}
+          );
+        })}
       </div>
     </div>
+  );
+}
+
+function HeroCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; delay: string }) {
+  return (
+    <Link
+      href={s.href}
+      className="group relative flex items-center justify-between rounded-2xl px-6 py-5 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg, ${s.accent}22 0%, ${t.cardBg} 100%)`,
+        border: `1px solid ${s.accent}55`,
+        backdropFilter: "blur(16px)",
+        animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
+        animationDelay: delay,
+        boxShadow: `0 0 0 rgba(0,0,0,0)`,
+      }}
+      onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `0 12px 40px -8px ${s.accent}55`)}
+      onMouseLeave={(e) => (e.currentTarget.style.boxShadow = `0 0 0 rgba(0,0,0,0)`)}
+    >
+      <div className="flex items-center gap-4">
+        <span
+          className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+          style={{ background: `${s.accent}26`, color: s.accentDark }}
+        >
+          <SubjectIcon id={s.id} size={22} />
+        </span>
+        <div>
+          <span className="font-semibold text-base">{s.name}</span>
+          <p className="text-xs mt-1" style={{ color: t.muted }}>{s.tagline}</p>
+        </div>
+      </div>
+      <span className="text-lg shrink-0 transition-transform duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
+        →
+      </span>
+    </Link>
+  );
+}
+
+function SubjectCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; delay: string }) {
+  return (
+    <Link
+      href={s.href}
+      className="group relative flex items-center gap-3.5 rounded-2xl px-4 py-3.5 transition-all duration-300 hover:-translate-y-1"
+      style={{
+        background: t.cardBg,
+        border: `1px solid ${t.cardBorder}`,
+        backdropFilter: "blur(12px)",
+        animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
+        animationDelay: delay,
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.borderColor = `${s.accent}88`;
+        e.currentTarget.style.boxShadow = `0 12px 32px -10px ${s.accent}66`;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.borderColor = t.cardBorder;
+        e.currentTarget.style.boxShadow = "none";
+      }}
+    >
+      <span
+        className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+        style={{ background: `${s.accent}22`, color: s.accentDark }}
+      >
+        <SubjectIcon id={s.id} size={18} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <span className="font-medium text-sm">{s.name}</span>
+        {s.status === "building" && (
+          <span
+            className="text-[10px] ml-2 px-1.5 py-0.5 rounded-full font-medium uppercase tracking-wide"
+            style={{ background: t.badgeBg, color: t.badgeText }}
+          >
+            Building
+          </span>
+        )}
+        <p className="text-xs mt-0.5 line-clamp-2" style={{ color: t.muted }}>{s.tagline}</p>
+      </div>
+      <span className="text-sm shrink-0 opacity-40 group-hover:opacity-90 transition-all duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
+        →
+      </span>
+    </Link>
   );
 }
 
@@ -253,4 +252,32 @@ function SunIcon({ color }: { color: string }) {
       <path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
     </svg>
   );
+}
+
+// One small monoline glyph per subject — the hub was all identical dots before,
+// which read as flat no matter how the cards were organized into sections.
+function SubjectIcon({ id, size }: { id: string; size: number }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  switch (id) {
+    case "rca":
+      return <svg {...common}><path d="M12 3L2 8l10 5 10-5-10-5z" /><path d="M6 10.5V16c0 1 2.7 3 6 3s6-2 6-3v-5.5" /></svg>;
+    case "praxis":
+      return <svg {...common}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 3.5h6a1 1 0 011 1V6H8V4.5a1 1 0 011-1z" /><path d="M9 12l2 2 4-4" /></svg>;
+    case "veritas":
+      return <svg {...common}><path d="M12 2v5M9 5h6M12 7v15M7 11h10M5 22h14" /></svg>;
+    case "devotions":
+      return <svg {...common}><path d="M12 21c-4-2.5-8-6-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 3.5C20 15 16 18.5 12 21z" /></svg>;
+    case "trivia":
+      return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M9.1 9a2.9 2.9 0 015.6 1c0 2-2.9 2.3-2.9 4.2M12 17.2h.01" /></svg>;
+    case "chess":
+      return <svg {...common}><path d="M9 21h6M10 21v-3.5c0-1 2-1 2-2.5M12 15c-2 0-3-1-3-2.5 0-1.2.8-2 1.8-2.6L9.5 7A2 2 0 0111.3 4h1.4a2 2 0 011.8 3l-1.3 2.9c1 .6 1.8 1.4 1.8 2.6 0 1.5-1 2.5-3 2.5z" /></svg>;
+    case "riemann":
+      return <svg {...common}><path d="M5 4h14l-7 8 7 8H5l7-8-7-8z" /></svg>;
+    case "latin-lab":
+      return <svg {...common}><path d="M6 3h9a3 3 0 013 3v15H9a3 3 0 01-3-3V3z" /><path d="M9 21a3 3 0 01-3-3M9 8h6M9 11.5h6" /></svg>;
+    case "guitar":
+      return <svg {...common}><circle cx="9" cy="16" r="4.5" /><path d="M12.3 12.7L18 4m0 0l2 1-1 2m-1-3l-3.5 5" /></svg>;
+    default:
+      return <svg {...common}><circle cx="12" cy="12" r="4" /></svg>;
+  }
 }

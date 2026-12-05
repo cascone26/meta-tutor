@@ -1,4 +1,4 @@
-export type SubjectSection = "priority" | "faith" | "enrichment";
+export type SubjectSection = "teaching" | "priority" | "faith" | "enrichment";
 
 export type Subject = {
   id: string;
@@ -16,29 +16,21 @@ export type Subject = {
 };
 
 // Hub subsection labels/order (Jacob, 2026-12-05: the hub had grown into one flat
-// undifferentiated list of subjects — "better organization and subsections").
-// Priority leads because it's deadline-driven (Praxis/Feb 1 2027); Faith and
-// Enrichment are stable, lower-pressure categories.
+// undifferentiated list, then a follow-up the same day: the old "Umbrella" badge
+// "doesn't rly mean anything" — dropped that distinction entirely and folded
+// Regina Caeli/Veritas/Trivia into real theme-based sections instead of a
+// structural "owns multiple sub-pages" one no one but the codebase cared about.
+// Teaching leads (it's his actual job); Priority is deadline-driven (Praxis/Feb 1
+// 2027); Faith and Enrichment are stable, lower-pressure categories.
 export const SECTION_META: Record<SubjectSection, { label: string }> = {
+  teaching: { label: "Teaching" },
   priority: { label: "Priority" },
   faith: { label: "Faith" },
   enrichment: { label: "Enrichment" },
 };
-export const SECTION_ORDER: SubjectSection[] = ["priority", "faith", "enrichment"];
+export const SECTION_ORDER: SubjectSection[] = ["teaching", "priority", "faith", "enrichment"];
 
-// An "umbrella" owns multiple stations under one roof (e.g. RCA owns 10 classes) and
-// has its own sub-landing page, distinct from a standalone single-station subject above.
-export type Umbrella = {
-  id: string;
-  name: string;
-  tagline: string;
-  href: string;
-  accent: string;
-  accentDark: string;
-  status: "live" | "building";
-};
-
-export const umbrellas: Umbrella[] = [
+export const subjects: Subject[] = [
   {
     id: "rca",
     name: "Regina Caeli (KSC)",
@@ -46,29 +38,10 @@ export const umbrellas: Umbrella[] = [
     href: "/rca",
     accent: "#3f7ea6",
     accentDark: "#7ec8e3",
-    status: "building",
-  },
-  {
-    id: "veritas",
-    name: "Veritas",
-    tagline: "Catholic theology & apologetics — Library, Ask Aquinas, Daily Question, Flashcards, Objection Handler, Debate Prep",
-    href: "/veritas",
-    accent: "#b8793a",
-    accentDark: "#d9a05c",
+    bg: "#0a1420",
     status: "live",
+    section: "teaching",
   },
-  {
-    id: "trivia",
-    name: "Trivia",
-    tagline: "General Trivia (12 categories) + Harry Potter — spaced-repetition learning, daily challenges",
-    href: "/trivia",
-    accent: "#ec4899",
-    accentDark: "#f472b6",
-    status: "live",
-  },
-];
-
-export const subjects: Subject[] = [
   {
     id: "praxis",
     name: "Praxis",
@@ -79,6 +52,17 @@ export const subjects: Subject[] = [
     bg: "#1a1010",
     status: "live",
     section: "priority",
+  },
+  {
+    id: "veritas",
+    name: "Veritas",
+    tagline: "Catholic theology & apologetics — Library, Ask Aquinas, Daily Question, Flashcards, Objection Handler, Debate Prep",
+    href: "/veritas",
+    accent: "#b8793a",
+    accentDark: "#d9a05c",
+    bg: "#1c1712",
+    status: "live",
+    section: "faith",
   },
   {
     id: "devotions",
@@ -104,6 +88,17 @@ export const subjects: Subject[] = [
     hiddenFromHub: true,
   },
   {
+    id: "trivia",
+    name: "Trivia",
+    tagline: "General Trivia (12 categories) + Harry Potter — spaced-repetition learning, daily challenges",
+    href: "/trivia",
+    accent: "#ec4899",
+    accentDark: "#f472b6",
+    bg: "#1c1016",
+    status: "live",
+    section: "enrichment",
+  },
+  {
     id: "chess",
     name: "Chess",
     tagline: "Play, get engine-analyzed, drill your actual weaknesses",
@@ -111,7 +106,7 @@ export const subjects: Subject[] = [
     accent: "#3f6b4f",
     accentDark: "#6fae82",
     bg: "#0f1a14",
-    status: "building",
+    status: "live",
     section: "enrichment",
   },
   {
@@ -152,9 +147,9 @@ export const subjects: Subject[] = [
 // Root "/" is the hub landing page now (moved from /hub, which permanently redirects
 // there). Cris's Metaphysics chat moved to /metaphysics so it keeps its own Nav/Prayer/
 // Onboarding chrome — everything under here is the chrome-free hub-shell instead.
-// Latin lives inside the RCA umbrella now (it's his actual RCA class, First Form
-// Latin 6) — /latin permanently redirects there via next.config.ts, kept in the
-// hub-shell prefix list so the redirect still gets the chrome-free treatment mid-flight.
+// Latin lives inside RCA now (it's his actual RCA class, First Form Latin 6) —
+// /latin permanently redirects there via next.config.ts, kept in the hub-shell
+// prefix list so the redirect still gets the chrome-free treatment mid-flight.
 const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/praxis", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
 
 export function isHubShellRoute(pathname: string): boolean {
