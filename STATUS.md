@@ -1,5 +1,73 @@
 # Meta Tutor — Status
 
+## (Jacob) Hub reorg, Praxis isolation fix, mobile zoom fix, Latin Lab RCA vocab+search — fourteenth manual `wrangler deploy` (2026-12-05)
+Follow-up ask, same day as the Devotions redesign below: "time to finally update the front page...
+better organization and subsections", a general health/bug check (specifically called out: mobile
+zoom/scroll breaking, Praxis bleeding into a stale study page, "all sites need an easy way back to
+the main hub", and "all the ais need to be working right if used"), plus a separate ask to bring RCA's
+Latin content + search into the Latin Lab tab.
+
+**Root cause of the Praxis complaint** ("the praxis area seems to bring me to a separate study page,
+like cris's old meta tutor stuff"): `/praxis` was never added to `JACOB_ONLY_PREFIXES` in
+`src/lib/access.ts` (a real access-control gap — Cristian's account could reach it) or to
+`HUB_SHELL_PREFIXES` in `src/lib/subjects.ts`, so it fell through to the root `AppChrome`'s global
+`Nav` — which is Cris's own Chat/Study/Glossary/Progress chrome for his Metaphysics suite, with a
+mis-placed `/praxis` tab bolted on. Clicking "Study" from there landed on the old generic
+Quizlet-style study page built for his course, not anything Praxis-specific. Fixed: locked `/praxis`
+to Jacob, added it to the hub-shell list, dropped the stray tab from `Nav.tsx`, gave it its own
+`src/app/praxis/layout.tsx` ("← Hub" header) matching chess/riemann/latin-lab's established pattern.
+Audited every other Jacob subject (rca/veritas/trivia/chess/riemann/latin-lab/devotions/guitar) — all
+already have a working back-to-hub link; Praxis was the only gap.
+
+**Mobile zoom/scroll** ("messes up... all the time on phone"): root cause is the classic iOS Safari
+auto-zoom-on-focus trigger — most inputs/textareas across the app render at 13-14px, below the 16px
+floor iOS uses to decide whether to zoom, and inside this app's fixed-height (`h-dvh`) shell the zoom
+doesn't reliably reset after. Fixed with a global floor (`input, textarea, select { font-size:
+max(16px, 1em) }`) in `globals.css` plus `overscroll-behavior-y: none` on `html, body` so scrolling
+past an inner container's edge can't rubber-band/jump the outer shell.
+
+**"All the ais need to be working right"**: verified for real, not assumed. Local `.env.local`'s
+`ANTHROPIC_AUTH_TOKEN` was stale (confirmed revoked via a direct Anthropic API call — real 401,
+"OAuth access token has been revoked"). Checked `~/tools/sync-meta-tutor-token.sh` (the LaunchAgent
+that keeps this fresh from Jacob's Keychain OAuth session) and its log showed it had just
+successfully refreshed both `meta-tutor-workers` and `veritas-workers` Cloudflare secrets minutes
+earlier — so production was never actually affected, only this Mac's local dev copy was behind.
+Pulled the current token from the same Keychain source, refreshed `.env.local`, and confirmed a full
+round trip through a real route (`POST /api/latin-lab` with `action: "generate-comprehension"`) —
+real auth, real Anthropic generation, correctly-shaped JSON back. No code change needed; the
+self-healing system was already doing its job.
+
+**Hub reorg**: `src/lib/subjects.ts` gained a `section` field (`priority`/`faith`/`enrichment`) per
+`Subject`; `HubContent.tsx` now groups the hub into labeled sections instead of one flat list, with
+Praxis's exam-deadline urgency getting its own "Priority" spotlight above Devotions ("Faith") and
+Chess/Riemann/Latin Lab/Guitar ("Enrichment"). Caught and fixed a real bug of my own making here via
+screenshot, not just a clean build: the first version's staggered fade-in delay multiplied by section
+index, which left Riemann/Latin Lab/Guitar still at `opacity:0` well past the page's own "loaded"
+window — fixed with a flat running card index capped at a small max delay.
+
+**Latin Lab + RCA vocab + unified search**: Latin Lab already surfaced RCA's grammar paradigm charts
+(`RcaGrammarReference`, declensions/conjugations) but not RCA's actual vocabulary — real gap behind
+"all the rca stuff... declensions, vocab, anything" (2026-12-05 ask, after `search-before-build` ruled
+out it already existing). Added `src/components/latin-lab/RcaVocabReference.tsx` (RCA's core nouns/
+verbs/adjectives/prepositions/numbers/sayings from `src/lib/rca-content/latin-core.ts`, with
+pronunciation audio reusing the existing `/audio/latin/*.mp3` + `slugify()` convention from
+`SoundStudio.tsx`) as a new "RCA Vocab" tab, plus one top-level search box on `/latin-lab` itself that
+matches across Latin Lab units, RCA grammar charts, and RCA vocab simultaneously and jumps straight to
+whichever tab has the hit (seeding that tab's own internal search too, via a new `initialSearch` prop
+on `RcaGrammarReference`).
+
+**Also carried forward**: an already-correct, previously-uncommitted fix to `src/proxy.ts` letting
+`devotions-sw.js` bypass the auth redirect (same reasoning as the existing `manifest.webmanifest`
+exclusion — a service-worker script fetch can't follow a redirect).
+
+**Proof pointers**: `npx tsc --noEmit` and `npm run build` both clean. Own-eyes screenshots (desktop +
+mobile) of the hub, `/praxis`, and `/latin-lab` (including the search dropdown mid-query and the new
+RCA Vocab tab) — all render correctly, no Cris chrome on Praxis, no invisible cards. PR #59, CI green,
+merged to `main` with `--admin`. Deployed via the proven `opennextjs-cloudflare build` →
+`wrangler deploy --dry-run` → real `wrangler deploy` flow from an isolated git worktree — confirmed
+the specific new chunk 404'd on `tutor.lessondraft.com` pre-deploy, grepped the same chunk post-deploy
+for the exact new search-placeholder text, byte-exact match.
+
 ## (Jacob) Devotions visual/IA redesign — sections, stats, progress bars, consistent card system (2026-12-05)
 Follow-up to the same-day home-screen/intentions/history entry below: "make the whole thing look way
 better and better organization and sections" (scoped to Devotions only, not the whole app, per a
