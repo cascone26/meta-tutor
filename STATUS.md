@@ -1,5 +1,60 @@
 # Meta Tutor — Status
 
+## (Jacob) Home-screen install fixed + Devotions intentions/history, matching Intercede's novena-app feature set (2026-12-05)
+Two asks in one session: "make sure Meta Tutor works and flows perfectly, has the mobile version"
+and fix "Add to Home Screen forces the link to tutor.lessondraft/rca rather than any other [page],
+ie the main page menu" — plus bring Devotions' feature set up to par with dedicated novena apps
+(researched Intercede specifically, plus Novenly/Sacred Novenas/Novena: Catholic Audio Prayers).
+
+**Root cause of the home-screen complaint**: `src/app/manifest.ts`'s `start_url` was hardcoded to
+`/rca/today` (deliberate, from when the PWA manifest was first added — see its own comment) and had
+no explicit `scope`, which defaults to start_url's own directory (`/rca/`). So installing to the home
+screen always launched straight into RCA, and standalone-mode navigation outside `/rca/*` was, per
+spec, out of scope. Fixed both: `start_url: "/"`, `scope: "/"` — installing now opens the root hub
+(every subject's a card, one tap away), and scope no longer restricts in-app navigation to RCA.
+**Note:** reinstalling the home-screen icon is required to pick this up — manifest changes don't
+retroactively update an already-installed icon's stored start_url.
+
+**Mobile audit**: screenshotted the hub, `/rca/today`, `/devotions`, `/devotions/novenas` at a real
+390×844 mobile viewport (own eyes, via a new `scripts/mt-shot-mobile.mjs`, same dev-preview-auth
+pattern as `mt-shot.mjs` but with `isMobile`/`hasTouch` and a phone-size viewport) — all rendered and
+laid out correctly, nothing clipped or overflowing. Also found and fixed a real (pre-existing, not
+caused by this session) hydration mismatch on every non-root `/devotions/*` route: `DevotionsNav`'s
+title/back-link derived from `usePathname()` disagreed between SSR and first client paint (SSR
+behaved as if pathname were always `/devotions`), so every deep link into Devotions briefly
+flashed "Devotions" before snapping to the real title. Fixed by gating both derived values behind
+the same `mounted` flag already used for the dark/light toggle in that file — server and first
+client paint now agree, title corrects itself one tick after mount, no more mismatch (verified: the
+Next dev overlay's "1 Issue" badge was present on `/devotions/calendar` and `/devotions/history`
+before the fix, gone after).
+
+**Devotions feature-parity additions** (researched Intercede's real feature list via its App
+Store/Play Store listings): added **intentions** (free-text "what are you praying for," saved per
+active novena — `ActiveNovena.intention` in `novena-progress.ts`), a **Prayer History** journal at
+`/devotions/history` (new nav entry) logging every completed-or-stopped novena with its intention,
+and an **"answered prayers" flow** — finishing a novena (all days marked done) offers a "how was
+this answered" box right there, or it can be added/edited any time later from History, no deadline.
+Restarting a novena **carries over its last intention** automatically (`lastIntentionFor()` in the
+new `src/lib/devotions/novena-history.ts`), matching Intercede's own restart behavior. Skipped:
+Intercede's social/group-novena and answered-prayer-sharing features — this is a single-user personal
+app, no accounts to share with; also skipped push notifications/reminders (every competitor's other
+headline feature) since this app deliberately has no service worker (see `manifest.ts`'s own comment
+on why — RCA's auth-gated pages can't be safely cached) and real push needs one; the feast-anchored
+"start a novena so it lands on a feast" countdown competitors advertise as a differentiator was
+already built here (`novena-logic.ts`, 2026-12-03).
+
+**Proof pointers**: `npx tsc --noEmit` and `npm run build` both clean (`/devotions/history` appears
+in the static route output). Full write path verified live via a one-off Playwright script
+(`scripts/mt-devotions-flow-check.mjs`, kept as a proof pointer, same `x-dev-preview` bypass): seeded
+an active St. Jude novena with all 9 days marked done, confirmed the "Finish Novena" prompt appeared,
+filled in an answer, clicked Finish, and confirmed (a) the active entry cleared from
+`localStorage["devotions-active-novenas"]`, (b) a correctly-shaped record landed in
+`localStorage["devotions-history"]` with both the original intention and the new answer text, and
+(c) `/devotions/history` rendered both strings. Separately confirmed the intention-carry-over: with
+that history entry present, revisiting the (not-yet-restarted) novena page pre-filled the intention
+input with the prior run's text. Own-eyes mobile screenshots for the hub/RCA/Devotions/novena-runner/
+history pages all confirmed rendering correctly at phone width.
+
 ## (Jacob) Devotions moved out of Veritas — now its own top-level subject (2026-12-04)
 Follow-up correction to the 2026-12-03 "Novenas & Feast Day calendar" entry below: that shipped
 Devotions nested inside Veritas's sidebar as a new "Devotions" section. Jacob clarified he wanted it

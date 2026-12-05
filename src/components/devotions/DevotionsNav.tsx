@@ -3,18 +3,20 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { BackIcon, HomeIcon, PrayingHandsIcon, CalendarIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./DevotionsIcons";
+import { BackIcon, HomeIcon, PrayingHandsIcon, CalendarIcon, ScrollIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./DevotionsIcons";
 
 const NAV_ITEMS = [
   { href: "/devotions", label: "Home", icon: HomeIcon },
   { href: "/devotions/novenas", label: "Novenas", icon: PrayingHandsIcon },
   { href: "/devotions/calendar", label: "Feast Days & Patron Saints", icon: CalendarIcon },
+  { href: "/devotions/history", label: "Prayer History", icon: ScrollIcon },
 ];
 
 const TITLES: Record<string, string> = {
   "/devotions": "Devotions",
   "/devotions/novenas": "Novenas",
   "/devotions/calendar": "Feast Days & Patron Saints",
+  "/devotions/history": "Prayer History",
 };
 
 export default function DevotionsNav({ title }: { title?: string }) {
@@ -38,11 +40,18 @@ export default function DevotionsNav({ title }: { title?: string }) {
     } catch {}
   }
 
-  const isHome = pathname === "/devotions";
-  const resolvedTitle =
-    title ??
-    TITLES[pathname] ??
-    (pathname.startsWith("/devotions/novenas/") ? "Novena" : "Devotions");
+  // Pre-existing (not new) hydration mismatch, found auditing this file: on a
+  // hard load of any route other than the bare /devotions root, the SSR pass
+  // renders this header as if pathname were "/devotions" (title "Devotions",
+  // back button -> "/"), then the real pathname kicks in on the client and
+  // React has to redo the whole subtree. Gating both derived values behind
+  // `mounted` (same flag already used for the dark/light toggle just above)
+  // makes the server and first client paint agree — title/back-link correct
+  // itself one tick after mount instead of ever mismatching.
+  const isHome = mounted ? pathname === "/devotions" : true;
+  const resolvedTitle = mounted
+    ? title ?? TITLES[pathname] ?? (pathname.startsWith("/devotions/novenas/") ? "Novena" : "Devotions")
+    : "Devotions";
 
   return (
     <>
