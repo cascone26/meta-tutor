@@ -15,8 +15,31 @@ import {
   ActiveNovena,
 } from "@/lib/devotions/novena-progress";
 import { isFavoriteNovena, toggleFavoriteNovena } from "@/lib/devotions/favorites";
-import { archiveNovena, recordAnswer, lastIntentionFor } from "@/lib/devotions/novena-history";
-import { StarFilledIcon, StarOutlineIcon } from "@/components/devotions/DevotionsIcons";
+import { archiveNovena, recordAnswer, lastIntentionFor, previousAnsweredRun, NovenaHistoryEntry } from "@/lib/devotions/novena-history";
+import { downloadNovenaICS } from "@/lib/devotions/ics-export";
+import { StarFilledIcon, StarOutlineIcon, ChevronDownIcon } from "@/components/devotions/DevotionsIcons";
+import { SectionLabel, ProgressBar } from "@/components/devotions/DevotionsUI";
+
+const WEEK_SIZE = 7;
+
+function Disclosure({ label, defaultOpen = false, children }: { label: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="d-card p-4">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between text-sm font-medium"
+        style={{ color: "var(--d-text)" }}
+      >
+        {label}
+        <ChevronDownIcon size={16} className={open ? "rotate-180 transition-transform" : "transition-transform"} />
+      </button>
+      {open && (
+        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed" style={{ color: "var(--d-muted)" }}>{children}</p>
+      )}
+    </div>
+  );
+}
 
 export default function NovenaRunnerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -28,6 +51,7 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
   const [intentionDraft, setIntentionDraft] = useState("");
   const [finished, setFinished] = useState(false);
   const [answerDraft, setAnswerDraft] = useState("");
+  const [testimonial, setTestimonial] = useState<NovenaHistoryEntry | undefined>(undefined);
 
   useEffect(() => {
     const entry = getActiveNovena(id) || null;
@@ -36,6 +60,7 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
     setIntentionDraft(entry?.intention ?? lastIntentionFor(id) ?? "");
     setFinished(false);
     setAnswerDraft("");
+    setTestimonial(previousAnsweredRun(id));
   }, [id]);
 
   if (!novena) {
@@ -54,6 +79,13 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
   const todayDayNumber = active ? currentDayNumber(active, novena.lengthDays) : null;
   const displayDay = selectedDay ?? todayDayNumber ?? 1;
   const dayContent = novena.days.find((d) => d.day === displayDay) ?? novena.days[0];
+  const completedCount = active?.completedDays.length ?? 0;
+
+  const weeks: typeof novena.days[] = [];
+  for (let i = 0; i < novena.days.length; i += WEEK_SIZE) weeks.push(novena.days.slice(i, i + WEEK_SIZE));
+  const showWeekTabs = weeks.length > 1;
+  const visibleWeekIndex = Math.min(weeks.length - 1, Math.floor((displayDay - 1) / WEEK_SIZE));
+  const visibleDays = showWeekTabs ? weeks[visibleWeekIndex] : novena.days;
 
   const handleStart = () => {
     const entry = startNovena(novena.id, "manual", intentionDraft.trim() || undefined);
@@ -108,8 +140,17 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
     setIsFav(toggleFavoriteNovena(novena.id));
   };
 
+  const handleExportICS = () => {
+    if (active) {
+      const start = new Date(active.startDate + "T00:00:00");
+      downloadNovenaICS(novena, start, (todayDayNumber ?? 1));
+    } else {
+      downloadNovenaICS(novena, new Date(), 1);
+    }
+  };
+
   return (
-    <div className="max-w-2xl mx-auto px-4 py-5 space-y-5">
+    <div className="max-w-2xl mx-auto px-4 py-5 space-y-6">
       <div>
         <h1 className="text-lg font-semibold" style={{ color: "var(--d-text)" }}>{novena.title}</h1>
         <p className="text-xs mt-0.5" style={{ color: "var(--d-muted)" }}>{novena.subtitle}</p>
@@ -126,38 +167,71 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {!active ? (
-          <button onClick={handleStart} className="d-btn">Start This Novena Today</button>
-        ) : (
-          <>
-            <span className="rounded-full px-3 py-1 text-sm font-medium" style={{ background: "var(--d-accent-wash)", color: "var(--d-accent)" }}>
-              Day {todayDayNumber} of {novena.lengthDays} · started {active.startDate}
-            </span>
-            <button onClick={handleStop} className="d-btn-ghost">Stop</button>
-          </>
-        )}
-        <button onClick={handleToggleFav} aria-label="Toggle favorite" className="d-icon-btn" style={{ color: "var(--d-accent)" }}>
-          {isFav ? <StarFilledIcon size={18} /> : <StarOutlineIcon size={18} />}
-        </button>
-      </div>
+      {/* ─── This novena: status, progress, patronage, intention — one place ─── */}
+      <section className="d-card p-4 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!active ? (
+            <button onClick={handleStart} className="d-btn">Start This Novena Today</button>
+          ) : (
+            <div className="flex-1 min-w-[180px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium" style={{ color: "var(--d-text)" }}>
+                  Day {todayDayNumber} of {novena.lengthDays}
+                </span>
+                <span className="text-xs" style={{ color: "var(--d-muted)" }}>started {active.startDate}</span>
+              </div>
+              <div className="mt-2">
+                <ProgressBar value={completedCount} max={novena.lengthDays} />
+              </div>
+            </div>
+          )}
+          <div className="flex items-center gap-1 shrink-0">
+            {active && <button onClick={handleStop} className="d-btn-ghost">Stop</button>}
+            <button onClick={handleExportICS} className="d-btn-ghost" title="Download day-by-day reminders for your phone's Calendar app">
+              📅 Add to Calendar
+            </button>
+            <button onClick={handleToggleFav} aria-label="Toggle favorite" className="d-icon-btn" style={{ color: "var(--d-accent)" }}>
+              {isFav ? <StarFilledIcon size={18} /> : <StarOutlineIcon size={18} />}
+            </button>
+          </div>
+        </div>
 
-      <div>
-        <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
-          Intention
-        </label>
-        <input
-          value={intentionDraft}
-          onChange={(e) => setIntentionDraft(e.target.value)}
-          onBlur={handleIntentionBlur}
-          placeholder="What are you praying for? (private, saved with this novena)"
-          className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-          style={{ background: "var(--d-surface-2)", border: "1px solid var(--d-border)", color: "var(--d-text)" }}
-        />
-      </div>
+        {!active && testimonial && (
+          <div className="rounded-lg p-3" style={{ background: "var(--d-success-wash)", border: "1px solid var(--d-border)" }}>
+            <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-success)" }}>
+              This one has come through before
+            </p>
+            {testimonial.intention && (
+              <p className="mt-1 text-xs italic" style={{ color: "var(--d-text)" }}>&ldquo;{testimonial.intention}&rdquo;</p>
+            )}
+            <p className="mt-1 text-sm" style={{ color: "var(--d-text)" }}>{testimonial.answer?.text}</p>
+          </div>
+        )}
+
+        {(novena.patronOf.length > 0 || novena.liturgicalNote) && (
+          <div className="text-xs space-y-1" style={{ color: "var(--d-muted)" }}>
+            {novena.patronOf.length > 0 && <p><span>Patron of:</span> {novena.patronOf.join(", ")}</p>}
+            {novena.liturgicalNote && <p>{novena.liturgicalNote}</p>}
+          </div>
+        )}
+
+        <div>
+          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
+            Intention
+          </label>
+          <input
+            value={intentionDraft}
+            onChange={(e) => setIntentionDraft(e.target.value)}
+            onBlur={handleIntentionBlur}
+            placeholder="What are you praying for? (private, saved with this novena)"
+            className="w-full rounded-lg px-3 py-2 text-sm outline-none"
+            style={{ background: "var(--d-surface-2)", border: "1px solid var(--d-border)", color: "var(--d-text)" }}
+          />
+        </div>
+      </section>
 
       {active && isNovenaComplete(active, novena.lengthDays) && (
-        <div className="d-card p-4" style={{ borderColor: "var(--d-accent)" }}>
+        <section className="d-card p-4" style={{ borderColor: "var(--d-accent)" }}>
           <p className="text-sm font-medium" style={{ color: "var(--d-text)" }}>All {novena.lengthDays} days done.</p>
           <p className="mt-1 text-xs" style={{ color: "var(--d-muted)" }}>
             Has it been answered yet? Write it down now, or finish and add it later from Prayer History.
@@ -171,46 +245,58 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
             style={{ background: "var(--d-surface-2)", border: "1px solid var(--d-border)", color: "var(--d-text)" }}
           />
           <button onClick={handleFinish} className="d-btn mt-2">Finish Novena</button>
+        </section>
+      )}
+
+      {/* ─── Day navigator ─── */}
+      <section>
+        <SectionLabel>{showWeekTabs ? `Days — Week ${visibleWeekIndex + 1} of ${weeks.length}` : "Days"}</SectionLabel>
+
+        {showWeekTabs && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {weeks.map((week, i) => (
+              <button
+                key={i}
+                onClick={() => setSelectedDay(week[0].day)}
+                className="rounded-full px-3 py-1 text-xs font-medium"
+                style={{
+                  background: i === visibleWeekIndex ? "var(--d-accent-wash)" : "transparent",
+                  color: i === visibleWeekIndex ? "var(--d-accent)" : "var(--d-muted)",
+                  border: i === visibleWeekIndex ? "none" : "1px solid var(--d-border)",
+                }}
+              >
+                Week {i + 1}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-1.5">
+          {visibleDays.map((d) => {
+            const done = active?.completedDays.includes(d.day);
+            const isToday = todayDayNumber === d.day;
+            const isSelected = displayDay === d.day;
+            return (
+              <button
+                key={d.day}
+                onClick={() => setSelectedDay(d.day)}
+                className="rounded-lg px-2.5 py-1.5 text-xs"
+                style={{
+                  background: isSelected ? "var(--d-accent-wash)" : done ? "var(--d-surface-2)" : "transparent",
+                  color: isSelected ? "var(--d-accent)" : done ? "var(--d-muted)" : "var(--d-muted)",
+                  border: isSelected ? "none" : `1px solid var(--d-border)`,
+                  outline: isToday ? "1px solid var(--d-accent-dark)" : "none",
+                }}
+              >
+                {done ? "✓ " : ""}Day {d.day}
+              </button>
+            );
+          })}
         </div>
-      )}
-
-      {novena.patronOf.length > 0 && (
-        <p className="text-xs" style={{ color: "var(--d-muted)" }}>
-          <span style={{ color: "var(--d-muted)" }}>Patron of:</span> {novena.patronOf.join(", ")}
-        </p>
-      )}
-      {novena.liturgicalNote && (
-        <p className="d-card p-3 text-xs" style={{ color: "var(--d-muted)" }}>{novena.liturgicalNote}</p>
-      )}
-
-      <div className="flex flex-wrap gap-1.5">
-        {novena.days.map((d) => {
-          const done = active?.completedDays.includes(d.day);
-          const isToday = todayDayNumber === d.day;
-          const isSelected = displayDay === d.day;
-          return (
-            <button
-              key={d.day}
-              onClick={() => setSelectedDay(d.day)}
-              className="rounded-lg px-2.5 py-1.5 text-xs"
-              style={{
-                background: isSelected ? "var(--d-accent-wash)" : done ? "var(--d-surface-2)" : "transparent",
-                color: isSelected ? "var(--d-accent)" : done ? "var(--d-muted)" : "var(--d-muted)",
-                border: isSelected ? "none" : `1px solid var(--d-border)`,
-                outline: isToday ? "1px solid var(--d-accent-dark)" : "none",
-              }}
-            >
-              {done ? "✓ " : ""}Day {d.day}
-            </button>
-          );
-        })}
-      </div>
+      </section>
 
       {displayDay === novena.days[0].day && (
-        <details className="d-card p-4">
-          <summary className="cursor-pointer text-sm font-medium" style={{ color: "var(--d-text)" }}>Opening Prayer</summary>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed" style={{ color: "var(--d-muted)" }}>{novena.openingPrayer}</p>
-        </details>
+        <Disclosure label="Opening Prayer">{novena.openingPrayer}</Disclosure>
       )}
 
       <div className="d-card p-5" style={{ borderColor: "var(--d-accent-wash)" }}>
@@ -240,10 +326,7 @@ export default function NovenaRunnerPage({ params }: { params: Promise<{ id: str
       </div>
 
       {displayDay === novena.days[novena.days.length - 1].day && (
-        <details className="d-card p-4" open>
-          <summary className="cursor-pointer text-sm font-medium" style={{ color: "var(--d-text)" }}>Closing Prayer</summary>
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed" style={{ color: "var(--d-muted)" }}>{novena.closingPrayer}</p>
-        </details>
+        <Disclosure label="Closing Prayer" defaultOpen>{novena.closingPrayer}</Disclosure>
       )}
 
       <Link href="/devotions/novenas" className="inline-block text-xs" style={{ color: "var(--d-muted)" }}>

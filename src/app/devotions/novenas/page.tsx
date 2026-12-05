@@ -7,12 +7,7 @@ import { getTodaySuggestions, TodaySuggestions } from "@/lib/devotions/novena-lo
 import { startNovena } from "@/lib/devotions/novena-progress";
 import { getFavorites, isFavoriteNovena, toggleFavoriteNovena } from "@/lib/devotions/favorites";
 import { StarFilledIcon, StarOutlineIcon } from "@/components/devotions/DevotionsIcons";
-
-function anchorLabel(n: Novena): string {
-  if (n.anchor === "feast") return `Leads to ${n.feastName} (${n.feastDate})`;
-  if (n.anchor === "liturgical") return "Moveable feast";
-  return "Pray anytime";
-}
+import { SectionLabel, AnchorBadge } from "@/components/devotions/DevotionsUI";
 
 const tabBtn = (active: boolean): React.CSSProperties => ({
   padding: "0.4rem 0.75rem",
@@ -21,6 +16,41 @@ const tabBtn = (active: boolean): React.CSSProperties => ({
   background: active ? "var(--d-accent-wash)" : "transparent",
   color: active ? "var(--d-accent)" : "var(--d-muted)",
 });
+
+function NovenaCard({
+  n,
+  isFav,
+  onToggleFav,
+}: {
+  n: Novena;
+  isFav: boolean;
+  onToggleFav: () => void;
+}) {
+  return (
+    <div className="d-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <Link href={`/devotions/novenas/${n.id}`} className="flex-1 min-w-0">
+          <p className="font-medium" style={{ color: "var(--d-text)" }}>{n.title}</p>
+          <p className="mt-0.5 text-sm" style={{ color: "var(--d-muted)" }}>{n.subtitle}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "var(--d-surface-2)", color: "var(--d-muted)" }}>
+              {n.lengthDays} days
+            </span>
+            <AnchorBadge anchor={n.anchor} />
+            {n.intentionTags.slice(0, 3).map((t) => (
+              <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "var(--d-surface-2)", color: "var(--d-muted)" }}>
+                {t}
+              </span>
+            ))}
+          </div>
+        </Link>
+        <button onClick={onToggleFav} aria-label="Toggle favorite" className="d-icon-btn shrink-0" style={{ color: "var(--d-accent)" }}>
+          {isFav ? <StarFilledIcon size={18} /> : <StarOutlineIcon size={18} />}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function NovenasPage() {
   const [suggestions, setSuggestions] = useState<TodaySuggestions | null>(null);
@@ -58,10 +88,19 @@ export default function NovenasPage() {
     );
   });
 
+  const feastAnchored = filtered.filter((n) => n.anchor === "feast");
+  const moveable = filtered.filter((n) => n.anchor === "liturgical");
+  const anytime = filtered.filter((n) => n.anchor === "anytime");
+
   const favorites = NOVENAS.filter((n) => favIds.includes(n.id));
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-5 space-y-5">
+      <div>
+        <h1 className="text-lg font-semibold" style={{ color: "var(--d-text)" }}>Novenas</h1>
+        <p className="text-xs mt-0.5" style={{ color: "var(--d-muted)" }}>{NOVENAS.length} prayer plans — 9, 33, and 54 days</p>
+      </div>
+
       <div className="flex gap-1">
         {[
           { id: "today", label: "Today" },
@@ -75,29 +114,27 @@ export default function NovenasPage() {
       </div>
 
       {tab === "today" && suggestions && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {suggestions.feastsToday.length > 0 && (
-            <div className="d-card p-4" style={{ borderColor: "var(--d-accent)" }}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--d-accent)" }}>
-                Today's Feast
-              </p>
-              {suggestions.feastsToday.map((f) => (
-                <div key={f.name} className="mb-2 last:mb-0">
-                  <p className="text-base font-semibold" style={{ color: "var(--d-text)" }}>{f.name}</p>
-                  <p className="text-sm" style={{ color: "var(--d-muted)" }}>{f.blurb}</p>
-                  {f.patronOf.length > 0 && (
-                    <p className="mt-1 text-xs" style={{ color: "var(--d-muted)" }}>Patron of: {f.patronOf.join(", ")}</p>
-                  )}
-                </div>
-              ))}
-            </div>
+            <section>
+              <SectionLabel tone="accent">Today's Feast</SectionLabel>
+              <div className="d-card p-4" style={{ borderColor: "var(--d-accent)" }}>
+                {suggestions.feastsToday.map((f) => (
+                  <div key={f.name} className="mb-2 last:mb-0">
+                    <p className="text-base font-semibold" style={{ color: "var(--d-text)" }}>{f.name}</p>
+                    <p className="text-sm" style={{ color: "var(--d-muted)" }}>{f.blurb}</p>
+                    {f.patronOf.length > 0 && (
+                      <p className="mt-1 text-xs" style={{ color: "var(--d-muted)" }}>Patron of: {f.patronOf.join(", ")}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
 
           {suggestions.activeFeastCountdowns.length > 0 && (
-            <div>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-accent)" }}>
-                Worth Praying Right Now
-              </p>
+            <section>
+              <SectionLabel tone="accent">Worth Praying Right Now</SectionLabel>
               <div className="space-y-2">
                 {suggestions.activeFeastCountdowns.map((c) => (
                   <Link key={c.novena.id} href={`/devotions/novenas/${c.novena.id}`} className="d-card block p-4">
@@ -113,14 +150,12 @@ export default function NovenasPage() {
                   </Link>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {suggestions.userActiveNovenas.length > 0 && (
-            <div>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
-                Your Active Novenas
-              </p>
+            <section>
+              <SectionLabel>Your Active Novenas</SectionLabel>
               <div className="space-y-2">
                 {suggestions.userActiveNovenas.map(({ novena, dayNumber }) => (
                   <Link key={novena.id} href={`/devotions/novenas/${novena.id}`} className="d-card block p-4">
@@ -133,31 +168,31 @@ export default function NovenasPage() {
                   </Link>
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {suggestions.activeFeastCountdowns.length === 0 && suggestions.feastsToday.length === 0 && (
-            <div className="d-card p-4">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
-                Nothing Urgent Today — Something to Pray Anyway
-              </p>
-              <p className="font-medium" style={{ color: "var(--d-text)" }}>{suggestions.evergreenPick.title}</p>
-              <p className="mt-1 text-sm" style={{ color: "var(--d-muted)" }}>{suggestions.evergreenPick.subtitle}</p>
-              <div className="mt-3 flex gap-2">
-                <Link href={`/devotions/novenas/${suggestions.evergreenPick.id}`} className="d-btn">
-                  View Novena
-                </Link>
-                <button onClick={() => handleStart(suggestions.evergreenPick.id)} className="d-btn-ghost">
-                  Start It
-                </button>
+            <section>
+              <SectionLabel>Nothing Urgent Today — Something to Pray Anyway</SectionLabel>
+              <div className="d-card p-4">
+                <p className="font-medium" style={{ color: "var(--d-text)" }}>{suggestions.evergreenPick.title}</p>
+                <p className="mt-1 text-sm" style={{ color: "var(--d-muted)" }}>{suggestions.evergreenPick.subtitle}</p>
+                <div className="mt-3 flex gap-2">
+                  <Link href={`/devotions/novenas/${suggestions.evergreenPick.id}`} className="d-btn">
+                    View Novena
+                  </Link>
+                  <button onClick={() => handleStart(suggestions.evergreenPick.id)} className="d-btn-ghost">
+                    Start It
+                  </button>
+                </div>
               </div>
-            </div>
+            </section>
           )}
         </div>
       )}
 
       {tab === "browse" && (
-        <div className="space-y-3">
+        <div className="space-y-5">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -165,47 +200,50 @@ export default function NovenasPage() {
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
             style={{ background: "var(--d-surface)", border: "1px solid var(--d-border)", color: "var(--d-text)" }}
           />
-          <div className="space-y-2">
-            {filtered.map((n) => (
-              <div key={n.id} className="d-card p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <Link href={`/devotions/novenas/${n.id}`} className="flex-1">
-                    <p className="font-medium" style={{ color: "var(--d-text)" }}>{n.title}</p>
-                    <p className="mt-0.5 text-sm" style={{ color: "var(--d-muted)" }}>{n.subtitle}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "var(--d-surface-2)", color: "var(--d-muted)" }}>
-                        {n.lengthDays} days
-                      </span>
-                      <span className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "var(--d-surface-2)", color: "var(--d-muted)" }}>
-                        {anchorLabel(n)}
-                      </span>
-                      {n.intentionTags.slice(0, 3).map((t) => (
-                        <span key={t} className="rounded-full px-2 py-0.5 text-[11px]" style={{ background: "var(--d-surface-2)", color: "var(--d-muted)" }}>
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </Link>
-                  <button onClick={() => handleToggleFav(n.id)} aria-label="Toggle favorite" style={{ color: "var(--d-accent)" }}>
-                    {isFavoriteNovena(n.id) ? <StarFilledIcon size={18} /> : <StarOutlineIcon size={18} />}
-                  </button>
-                </div>
+
+          {feastAnchored.length > 0 && (
+            <section>
+              <SectionLabel>Feast-Anchored ({feastAnchored.length})</SectionLabel>
+              <div className="space-y-2">
+                {feastAnchored.map((n) => (
+                  <NovenaCard key={n.id} n={n} isFav={isFavoriteNovena(n.id)} onToggleFav={() => handleToggleFav(n.id)} />
+                ))}
               </div>
-            ))}
-            {filtered.length === 0 && (
-              <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>No novenas match that search.</p>
-            )}
-          </div>
+            </section>
+          )}
+
+          {moveable.length > 0 && (
+            <section>
+              <SectionLabel>Moveable Feasts ({moveable.length})</SectionLabel>
+              <div className="space-y-2">
+                {moveable.map((n) => (
+                  <NovenaCard key={n.id} n={n} isFav={isFavoriteNovena(n.id)} onToggleFav={() => handleToggleFav(n.id)} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {anytime.length > 0 && (
+            <section>
+              <SectionLabel>Pray Anytime ({anytime.length})</SectionLabel>
+              <div className="space-y-2">
+                {anytime.map((n) => (
+                  <NovenaCard key={n.id} n={n} isFav={isFavoriteNovena(n.id)} onToggleFav={() => handleToggleFav(n.id)} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {filtered.length === 0 && (
+            <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>No novenas match that search.</p>
+          )}
         </div>
       )}
 
       {tab === "favorites" && (
         <div className="space-y-2">
           {favorites.map((n) => (
-            <Link key={n.id} href={`/devotions/novenas/${n.id}`} className="d-card block p-4">
-              <p className="font-medium" style={{ color: "var(--d-text)" }}>{n.title}</p>
-              <p className="mt-0.5 text-sm" style={{ color: "var(--d-muted)" }}>{n.subtitle}</p>
-            </Link>
+            <NovenaCard key={n.id} n={n} isFav onToggleFav={() => handleToggleFav(n.id)} />
           ))}
           {favorites.length === 0 && (
             <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>

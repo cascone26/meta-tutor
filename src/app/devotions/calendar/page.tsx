@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FEAST_CALENDAR, FeastEntry, getFeastsForMonth, searchFeastsByPatronage } from "@/lib/devotions-content/feast-calendar";
 import { getFavorites, isFavoriteFeast, toggleFavoriteFeast } from "@/lib/devotions/favorites";
 import { StarFilledIcon, StarOutlineIcon } from "@/components/devotions/DevotionsIcons";
+import { SectionLabel } from "@/components/devotions/DevotionsUI";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -61,12 +62,14 @@ export default function CalendarPage() {
   const Card = ({ f }: { f: FeastEntry }) => (
     <div className="d-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
-            {f.date} {f.years ? `· ${f.years}` : ""}
-          </p>
-          <p className="font-medium" style={{ color: RANK_COLOR[f.rank] || "var(--d-text)" }}>{f.name}</p>
-          <p className="mt-0.5 text-[11px] uppercase tracking-wide" style={{ color: "var(--d-muted)" }}>{f.rank}</p>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: RANK_COLOR[f.rank] || "var(--d-muted)" }} aria-hidden />
+            <p className="text-[10px] uppercase tracking-wider" style={{ color: "var(--d-muted)" }}>
+              {f.date} {f.years ? `· ${f.years}` : ""} · {f.rank}
+            </p>
+          </div>
+          <p className="mt-1 font-medium" style={{ color: RANK_COLOR[f.rank] || "var(--d-text)" }}>{f.name}</p>
           <p className="mt-2 text-sm" style={{ color: "var(--d-text)" }}>{f.blurb}</p>
           {f.patronOf.length > 0 && (
             <p className="mt-2 text-xs" style={{ color: "var(--d-muted)" }}>
@@ -79,7 +82,7 @@ export default function CalendarPage() {
             </Link>
           )}
         </div>
-        <button onClick={() => handleToggleFav(f)} aria-label="Toggle favorite" style={{ color: "var(--d-accent)" }}>
+        <button onClick={() => handleToggleFav(f)} aria-label="Toggle favorite" className="d-icon-btn shrink-0" style={{ color: "var(--d-accent)" }}>
           {favKeys.includes(feastKey(f)) ? <StarFilledIcon size={18} /> : <StarOutlineIcon size={18} />}
         </button>
       </div>
@@ -87,11 +90,11 @@ export default function CalendarPage() {
   );
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-5 space-y-4">
+    <div className="max-w-2xl mx-auto px-4 py-5 space-y-5">
       <div>
         <h1 className="text-lg font-semibold" style={{ color: "var(--d-text)" }}>Feast Days & Patron Saints</h1>
         <p className="text-xs mt-0.5" style={{ color: "var(--d-muted)" }}>
-          A curated calendar — not the full 365-day Roman Calendar, but ~150 feasts worth knowing
+          A curated calendar — not the full 365-day Roman Calendar, but {FEAST_CALENDAR.length}+ feasts worth knowing
         </p>
       </div>
 
@@ -132,7 +135,10 @@ export default function CalendarPage() {
                 <option key={name} value={i + 1}>{name}</option>
               ))}
             </select>
-            {monthList.map((f) => <Card key={feastKey(f)} f={f} />)}
+            {monthList.length > 0 && <SectionLabel>{monthList.length} feast{monthList.length === 1 ? "" : "s"} in {MONTHS[month - 1]}</SectionLabel>}
+            <div className="space-y-2">
+              {monthList.map((f) => <Card key={feastKey(f)} f={f} />)}
+            </div>
             {monthList.length === 0 && (
               <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>No entries for this month yet.</p>
             )}
@@ -148,7 +154,9 @@ export default function CalendarPage() {
               className="w-full rounded-lg px-3 py-2 text-sm outline-none"
               style={{ background: "var(--d-surface)", border: "1px solid var(--d-border)", color: "var(--d-text)" }}
             />
-            {searchResults.map((f) => <Card key={feastKey(f)} f={f} />)}
+            <div className="space-y-2">
+              {searchResults.map((f) => <Card key={feastKey(f)} f={f} />)}
+            </div>
             {query.trim() && searchResults.length === 0 && (
               <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>No patron found for "{query}" in this curated set.</p>
             )}
@@ -157,7 +165,9 @@ export default function CalendarPage() {
 
         {mode === "favorites" && (
           <>
-            {favorites.map((f) => <Card key={feastKey(f)} f={f} />)}
+            <div className="space-y-2">
+              {favorites.map((f) => <Card key={feastKey(f)} f={f} />)}
+            </div>
             {favorites.length === 0 && (
               <p className="py-8 text-center text-sm" style={{ color: "var(--d-muted)" }}>
                 No favorited feasts yet — star one from any tab.
