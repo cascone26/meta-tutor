@@ -5,12 +5,13 @@
 export interface DevotionFavorites {
   novenaIds: string[];
   feastKeys: string[]; // "MM-DD|Name" so same-day feasts can be favorited independently
+  chapletIds: string[];
 }
 
 const KEY = "devotions-favorites";
 
 function defaults(): DevotionFavorites {
-  return { novenaIds: [], feastKeys: [] };
+  return { novenaIds: [], feastKeys: [], chapletIds: [] };
 }
 
 export function getFavorites(): DevotionFavorites {
@@ -60,4 +61,21 @@ export function toggleFavoriteFeast(feastKey: string): boolean {
 
 export function isFavoriteFeast(feastKey: string): boolean {
   return getFavorites().feastKeys.includes(feastKey);
+}
+
+export function toggleFavoriteChaplet(chapletId: string): boolean {
+  const f = getFavorites();
+  const idx = f.chapletIds.indexOf(chapletId);
+  if (idx >= 0) {
+    f.chapletIds.splice(idx, 1);
+    save(f);
+    return false;
+  }
+  f.chapletIds.push(chapletId);
+  save(f);
+  return true;
+}
+
+export function isFavoriteChaplet(chapletId: string): boolean {
+  return getFavorites().chapletIds.includes(chapletId);
 }

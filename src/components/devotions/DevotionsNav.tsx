@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { BackIcon, HomeIcon, PrayingHandsIcon, CalendarIcon, ScrollIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./DevotionsIcons";
+import { BackIcon, HomeIcon, PrayingHandsIcon, CalendarIcon, ScrollIcon, BeadsIcon, OpenBookIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon } from "./DevotionsIcons";
 
 const NAV_ITEMS = [
   { href: "/devotions", label: "Home", icon: HomeIcon },
   { href: "/devotions/novenas", label: "Novenas", icon: PrayingHandsIcon },
+  { href: "/devotions/chaplets", label: "Chaplets & Litanies", icon: BeadsIcon },
+  { href: "/devotions/lectio", label: "Daily Contemplation", icon: OpenBookIcon },
   { href: "/devotions/calendar", label: "Feast Days & Patron Saints", icon: CalendarIcon },
   { href: "/devotions/history", label: "Prayer History", icon: ScrollIcon },
 ];
@@ -15,6 +17,8 @@ const NAV_ITEMS = [
 const TITLES: Record<string, string> = {
   "/devotions": "Devotions",
   "/devotions/novenas": "Novenas",
+  "/devotions/chaplets": "Chaplets & Litanies",
+  "/devotions/lectio": "Daily Contemplation",
   "/devotions/calendar": "Feast Days & Patron Saints",
   "/devotions/history": "Prayer History",
 };

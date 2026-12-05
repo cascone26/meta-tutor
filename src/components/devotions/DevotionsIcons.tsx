@@ -36,3 +36,18 @@ export const StarOutlineIcon = ({ size = 18, className }: IconProps) => (
 export const ScrollIcon = ({ size = 18, className }: IconProps) => (
   <svg {...base(size)} className={className}><path d="M6 4h11a2.5 2.5 0 0 1 2.5 2.5V18a2 2 0 0 1-2 2H8" /><path d="M6 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2" /><path d="M8 9h7M8 13h7" /></svg>
 );
+export const CheckCircleIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.3 2.3 4.7-5" /></svg>
+);
+export const ChevronDownIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><path d="M6 9l6 6 6-6" /></svg>
+);
+export const FlameIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><path d="M12 2.5c1 3-3 4-3 8a3 3 0 0 0 6 0c0-1.2-.6-2-.6-2 1.6.8 2.6 2.8 2.6 4.6A5 5 0 0 1 7 13.1c0-4 3.6-6 5-10.6z" /></svg>
+);
+export const BeadsIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><circle cx="12" cy="4.5" r="1.6" /><circle cx="18" cy="8" r="1.6" /><circle cx="19.5" cy="14.5" r="1.6" /><circle cx="15.5" cy="19.5" r="1.6" /><circle cx="8.5" cy="19.5" r="1.6" /><circle cx="4.5" cy="14.5" r="1.6" /><circle cx="6" cy="8" r="1.6" /><path d="M12 6.1v3.4" /></svg>
+);
+export const OpenBookIcon = ({ size = 18, className }: IconProps) => (
+  <svg {...base(size)} className={className}><path d="M12 6c-1.5-1.3-3.5-2-6-2v13c2.5 0 4.5.7 6 2 1.5-1.3 3.5-2 6-2V4c-2.5 0-4.5.7-6 2z" /><path d="M12 6v13" /></svg>
+);

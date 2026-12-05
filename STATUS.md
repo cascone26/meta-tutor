@@ -1,5 +1,45 @@
 # Meta Tutor — Status
 
+## (Jacob) Devotions visual/IA redesign — sections, stats, progress bars, consistent card system (2026-12-05)
+Follow-up to the same-day home-screen/intentions/history entry below: "make the whole thing look way
+better and better organization and sections" (scoped to Devotions only, not the whole app, per a
+quick scope check). Pulled the design into a small shared kit instead of hand-copying markup across
+pages — `src/components/devotions/DevotionsUI.tsx` (`SectionLabel`, `StatTile`, `ProgressBar`,
+`AnchorBadge`) plus a few new line icons in `DevotionsIcons.tsx` (`ScrollIcon`, `CheckCircleIcon`,
+`ChevronDownIcon`) — own lane only, not imported by any other subject.
+
+**Devotions home (`/devotions`)**: was a bare title + 2 flat tiles. Now: a real "Today" hero with a
+live progress bar when a feast-countdown or active novena is running, a "Continue Praying" section
+surfacing every active novena directly on the home page (previously required a click into Novenas),
+a "Your Prayer Life" stat row (novenas completed / answered prayers, pulled from the History journal),
+and an "Explore" tile grid.
+
+**Novenas list**: Browse All was one flat list of every novena. Now grouped into labeled sections
+(Feast-Anchored / Moveable Feasts / Pray Anytime) with a shared `NovenaCard` (anchor badge + day-count
+badge + intention tags), so the ~30+ novenas don't read as one undifferentiated wall.
+
+**Novena runner**: day/intention/favorite controls used to be three separate loose rows. Now one
+status card (start-or-progress, patron info, intention box all together) plus a real progress bar.
+For the 33/54-day novenas, the day grid now chunks into week tabs instead of one long wrapped row of
+30+ buttons. Opening/Closing Prayer switched from native `<details>` to a small `Disclosure` component
+with an animated chevron, matching the rest of the card system.
+
+**Feast Calendar**: added a rank-colored dot per entry (solemnity vs. feast vs. memorial) instead of
+text-color-only, and a result count under the month picker.
+
+**Prayer History**: added summary stat tiles (novenas prayed / completed / answered) and split the
+list into "Awaiting an Answer" vs. "Answered" sections instead of one undifferentiated feed.
+
+**Also fixed while auditing**: a real invalid-HTML bug in the (separately in-flight) Chaplets &
+Litanies page — a `<button>` nested inside another `<button>` for the favorite-star toggle, which
+browsers silently un-nest and which was causing a hydration mismatch on every load. Swapped the outer
+disclosure trigger to a `role="button"` div with its own keyboard handling, keeping the star as the
+one real `<button>`.
+
+**Proof pointers**: `npx tsc --noEmit` and `npm run build` both clean. Own-eyes mobile (390×844)
+screenshots of all five redesigned Devotions pages plus the newly-landed Chaplets/Lectio pages —
+all render correctly, no dev-overlay hydration-issue badges anywhere in the subject.
+
 ## (Jacob) Home-screen install fixed + Devotions intentions/history, matching Intercede's novena-app feature set (2026-12-05)
 Two asks in one session: "make sure Meta Tutor works and flows perfectly, has the mobile version"
 and fix "Add to Home Screen forces the link to tutor.lessondraft/rca rather than any other [page],

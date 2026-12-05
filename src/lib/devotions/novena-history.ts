@@ -74,3 +74,25 @@ export function recordAnswer(historyId: string, text: string) {
 export function lastIntentionFor(novenaId: string): string | undefined {
   return getHistory().find((h) => h.novenaId === novenaId && h.intention)?.intention;
 }
+
+// A previously answered run of this exact novena, if one exists — shown as
+// quiet encouragement ("this one has come through before") when starting it
+// again, rather than starting from zero trust each time.
+export function previousAnsweredRun(novenaId: string): NovenaHistoryEntry | undefined {
+  return getHistory().find((h) => h.novenaId === novenaId && h.answer);
+}
+
+// Completed novenas still waiting on an answer, oldest first — used for a
+// gentle "it's been a while, has anything happened?" nudge rather than
+// letting a finished novena quietly fall out of mind with no follow-up.
+export function unansweredCompletions(): (NovenaHistoryEntry & { daysSinceEnd: number })[] {
+  const now = new Date(today() + "T00:00:00");
+  return getHistory()
+    .filter((h) => h.outcome === "completed" && !h.answer)
+    .map((h) => {
+      const end = new Date(h.endDate + "T00:00:00");
+      const daysSinceEnd = Math.round((now.getTime() - end.getTime()) / 86400000);
+      return { ...h, daysSinceEnd };
+    })
+    .sort((a, b) => b.daysSinceEnd - a.daysSinceEnd);
+}
