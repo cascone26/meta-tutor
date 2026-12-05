@@ -12,6 +12,7 @@ import {
   type ChartFamily,
 } from "@/lib/rca-content/latin-grammar-charts";
 import RcaGrammarChart from "./RcaGrammarChart";
+import { fuzzyIncludes } from "@/lib/fuzzy-search";
 import { rcaContent } from "@/lib/rca-content";
 import { todaysLessonNumber } from "@/lib/rca-content/types";
 import { currentLessonNumber, nextTeachingDate, centralToday } from "@/lib/rca";
@@ -59,7 +60,7 @@ export default function RcaGrammarReference({ initialSearch }: { initialSearch?:
         .map((f) => ({
           family: f,
           label: FAMILY_LABELS[f],
-          charts: ALL_CHARTS.filter((c) => familyOf(c) === f && (!q || chartSearchText(c).includes(q))),
+          charts: ALL_CHARTS.filter((c) => familyOf(c) === f && (!q || fuzzyIncludes(chartSearchText(c), q))),
         }))
         .filter((g) => g.charts.length > 0);
       return { label: sec.label, groups };
