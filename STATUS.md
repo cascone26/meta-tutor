@@ -1,5 +1,31 @@
 # Meta Tutor — Status
 
+## (Jacob) Fixed hub scrolling actually getting stuck/clipped — sixteenth manual `wrangler deploy` (2026-12-05)
+Same-day follow-up, with a screenshot: "scrolling sstill messed up and cutoffs" — the eyebrow label
+clipped at the top, content stuck mid-scroll, unable to reach the true top or bottom.
+
+**Real root cause, found by testing actual scroll behavior, not just re-reading the CSS**: the hub's
+scroll container (`HubContent.tsx`) combined `overflow-y-auto` with `flex items-center justify-center`
+on the SAME element. That's a well-documented CSS trap — centering an overflowing flex child makes
+part of the overflow unreachable by scroll in real browsers, even though `scrollHeight`/`clientHeight`
+report full range. A real Playwright wheel-scroll test (not a static `networkidle` screenshot)
+confirmed it: before the fix, repeated wheel events never reached a true bottom; the element's
+own scroll metrics looked fine but the rendered content didn't match. Grepped the whole app for the
+same `overflow-y-auto` + `items-center` pair on one element — this was the only instance (the
+subject-specific layouts like chess/riemann/latin-lab never had it; this was unique to the hub).
+
+**Fix**: dropped the flex centering from the scroll container, centered the content block with
+`mx-auto` on its own wrapper div instead — the standard fix for this exact pattern. Trade-off, stated
+plainly: on a tall viewport where the hub content is shorter than the screen, it now sits at the top
+with padding instead of being vertically centered in the middle — correct, always-reachable scrolling
+over centering cosmetics that only mattered when content happened to fit in one screen anyway.
+
+**Proof pointers**: `npx tsc --noEmit`/`npm run build` clean. Real wheel-scroll Playwright test
+confirmed `scrollTop + clientHeight >= scrollHeight` (true bottom reached) post-fix, plus own-eyes
+screenshots of the top and bottom both rendering fully, desktop + mobile. PR #61, CI green, merged
+with `--admin`, deployed via the same worktree `opennextjs-cloudflare build` → `wrangler deploy
+--dry-run` → real `wrangler deploy` flow, byte-exact chunk match confirmed live.
+
 ## (Jacob) Hub v2 (no "Umbrella", icons), fuzzy search, Latin Lab dashboard rebuild — fifteenth manual `wrangler deploy` (2026-12-05)
 Same-day follow-up to the entry directly below: "front page still needs to be better... try a better
 format/organizational look", a smart/typo-tolerant search ask ("even if im off in the search... idk
