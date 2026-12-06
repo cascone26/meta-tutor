@@ -81,7 +81,7 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
 
   return (
     <div
-      className="h-full overflow-y-auto relative flex items-center justify-center px-4 py-14"
+      className="h-full overflow-y-auto relative px-4 py-14"
       style={{ background: t.pageBg, color: t.text, transition: "background 0.4s ease, color 0.4s ease" }}
     >
       {/* Ambient floating glow orbs — the "movement" layer, purely decorative */}
@@ -98,7 +98,7 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
         {theme === "dark" ? <MoonIcon color={t.toggleIcon} /> : <SunIcon color={t.toggleIcon} />}
       </button>
 
-      <div className="w-full max-w-3xl relative z-10">
+      <div className="w-full max-w-3xl mx-auto relative z-10">
         <div className="text-center mb-8" style={{ animation: "fadeUpIn 0.7s cubic-bezier(0.16,1,0.3,1) both" }}>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] mb-3" style={{ color: t.eyebrow }}>
             Meta Tutor
