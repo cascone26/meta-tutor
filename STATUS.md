@@ -1,5 +1,46 @@
 # Meta Tutor — Status
 
+## (Jacob) Fixed two real date bugs: Immaculate Conception off by a day, and every spring-semester lesson date off by a week (2026-12-07)
+Jacob: "i have an issue. the dates and lesson plans do not add up correctly!" — screenshotted his "6th
+Grade lesson plans- 2026-2027" Google Doc (Week 15's Tuesday column reads "Solemnity of the Immaculate
+Conception — RCA Closed, no work") next to `/rca/today` on the actual Monday, showing the SAME closure
+banner one day early.
+
+**Bug 1 — Immaculate Conception on the wrong day.** `RCA_CLOSURES` in `src/lib/rca.ts` had it as
+`2026-12-07` (a Monday); the Solemnity is a fixed December 8 feast every year, and Dec 8, 2026 is a
+Tuesday — confirmed against the Google Doc, the live KSC Google Calendar (screenshotted), and the
+official "26-27 KSC Announcements" doc. One-line date fix.
+
+**Bug 2 — much bigger: every subject's lesson-plan content was one real teaching-week ahead of the
+true KSC calendar for the entire spring semester.** While checking the Christmas Break closure
+(`2026-12-21` to `2027-01-08`) against the same evidence, found that all 8 subject content files
+(`first-form-latin-6`, `religion-6`, `saxon-76`, `classical-language-arts-6`, `history-6`, `science-6`,
+`loe-essentials-c`, `pe-5-6`) independently label "Week 17" as `Jan 4-8` with real new-content class
+days — which would require the break to end by Jan 1. Almost "fixed" the closure date on that
+assumption; Jacob then sent live screenshots of the actual KSC Google Calendar, whose own admin-created
+"Week 17/18/19/20" banners land on Jan 11/18/25/Feb 1, one full week later than the content files
+claimed, and whose "Christmas Break - RCA Closed" bar visibly spans through Jan 8/9 — confirming the
+original `2027-01-08` end date was correct all along, and that the content files' date labels (not the
+closure) were wrong.
+
+Simulated `teachingWeeksElapsed()`'s real week-count against the live calendar's own Week
+17-20 banners (exact match with the closure unchanged), then walked the same simulation through Week
+33 (May 24-28 — the real Field Day per `rcaSchedule.termEnd`) to get the correct "(Month D-D)" date
+range for every week. Every single week-17-through-33 label across all 8 files was consistently one
+real teaching-week early (drafted assuming a shorter break than RCA's actual Jan 8 return) — same
+week numbers, same lesson order/content, just the cosmetic date text was wrong. Corrected via a
+scripted exact-string substitution (each `"Week N (Month D-D)"` label is a unique, verbatim-repeated
+string per file) rather than hand-editing ~130 occurrences across 8 files.
+
+**Verification**: wrote an automated check — regex-extract every `Week N (Month D-D)` label from all 8
+content files, compute the true Monday for week N from `rcaSchedule.termStart` + `RCA_CLOSURES` (same
+algorithm as `teachingWeeksElapsed()`), compare. **Zero mismatches** across the full term, all 8 files,
+after the fix (was dozens of mismatches, one full week each, before it). `npx tsc --noEmit` clean.
+
+**Proof pointers**: `src/lib/rca.ts` RCA_CLOSURES Immaculate Conception date + its updated comment
+block (documents both the real fix and the Jan-1 false start, so a future session doesn't re-walk the
+same wrong turn). 8 content files' Week 17-33 labels. Verification script output: 0 mismatches.
+
 ## (Jacob) Fixed hub scrolling actually getting stuck/clipped — sixteenth manual `wrangler deploy` (2026-12-05)
 Same-day follow-up, with a screenshot: "scrolling sstill messed up and cutoffs" — the eyebrow label
 clipped at the top, content stuck mid-scroll, unable to reach the true top or bottom.
