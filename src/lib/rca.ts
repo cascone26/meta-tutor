@@ -121,32 +121,64 @@ export const rcaEvents: RcaEvent[] = [
 // CONFIRMED 2026-08-20 against Jacob's real "KSC - Kansas City, KS Calendar"
 // (a subscribed .ics feed in macOS Calendar.app — read directly via
 // `osascript`/Calendar.app, not Google Calendar, which doesn't carry this
-// feed at all). Every "<X> - RCA Closed" event on that calendar for the
-// 2026-2027 term is listed below verbatim. This replaced a REASONED-ESTIMATE
-// list that had never been checked against a real RCA calendar — two of
-// those estimates were wrong by a week or more (Fall Break, Easter Break),
-// and two real single-day closures (both on real Mon/Thu teaching days)
-// weren't modeled at all (Immaculate Conception, Ascension). Add to this
-// list if RCA adds/moves a closure mid-year; re-pull via the same
-// osascript route rather than re-guessing.
+// feed at all). This replaced a REASONED-ESTIMATE list that had never been
+// checked against a real RCA calendar — two of those estimates were wrong by
+// a week or more (Fall Break, Easter Break), and two real single-day
+// closures (both on real Mon/Thu teaching days) weren't modeled at all
+// (Immaculate Conception, Ascension). Add to this list if RCA adds/moves a
+// closure mid-year.
+//
+// The 2026-09-14 flag that used to sit here (about first-form-latin-6.ts's
+// Fall Break week showing real content that contradicted this list) is
+// resolved — that content file's Week 6/7 notes now read "Fall Break
+// follows" / "Resume after Fall Break" and line up with the Sep 28-Oct 2
+// range below. No gap remains at Oct 12-16 either.
+//
+// CORRECTED 2026-12-07 (Jacob reported "6th Grade lesson plans" Google Doc +
+// /rca/today disagreeing — Doc's Week 15 showed the Immaculate Conception on
+// *Tuesday*, the live app showed it landing on *Monday*). Only ONE real date
+// in this list was actually wrong — Immaculate Conception is a fixed
+// December 8 feast every year (it was listed as Dec 7, a Monday; Dec 8, 2026
+// is a Tuesday) — confirmed against the real calendar fact, the Google Doc's
+// own Tuesday placement, the live KSC Google Calendar
+// (calendar.google.com/calendar/u/0/embed?src=ksc.calendar@rcahybrid.org,
+// screenshotted directly by Jacob), AND the official "26-27 KSC
+// Announcements" Google Doc (Week 1 tab: "Tuesday, December 8: Solemnity of
+// the Immaculate Conception"). Fixed above.
+//
+// The Christmas Break end date (2027-01-08) looked suspicious too — every
+// one of the 7 subject content files (first-form-latin-6, religion-6,
+// saxon-76, classical-language-arts-6, history-6, science-6,
+// loe-essentials-c) labels "Week 17 (Jan 4-8)" as real new-content class
+// days ("Resume after Christmas Break; spring semester begins"), which
+// would mean the break ends by Jan 1 — and was briefly "fixed" to 2027-01-01
+// on that basis. That was WRONG: the live KSC Calendar's own "Week 17"
+// banner (an actual admin-created all-day event, same screenshot above)
+// lands on Jan 11, not Jan 4, and its "Christmas Break - RCA Closed" bar
+// visibly spans both the Dec 27-Jan 2 AND Jan 3-9 rows — confirming Jan 8 was
+// correct all along and matching the "26-27 KSC Announcements" doc's own
+// "Dec 21-Jan 8: Christmas Break" line. REVERTED back to 2027-01-08.
+//
+// The actual bug is in the content files, not here: every "Week N (Month
+// D-D)" label from Week 17 through Week 33, across all 7 subject files, is
+// anchored one real teaching-week too early (they were drafted assuming a
+// shorter break than RCA's real Jan 8 return). The week NUMBERS and lesson
+// ORDER are fine — only the cosmetic "(Month D-D)" date text printed on each
+// week needs correcting, done directly in each content file; see each
+// file's own git history around 2026-12-07 for the corrected ranges. Verified
+// by simulating teachingWeeksElapsed()'s week-count (with Dec 21-Jan 8 kept)
+// against the live calendar's own Week 17/18/19/20 banners (Jan 11/18/25,
+// Feb 1) — exact match — then walked the same simulation through Week 33
+// (May 24-28, the real Field Day per rcaSchedule's termEnd comment) to get
+// the corrected date range for every remaining week.
 export type RcaClosure = { start: string; end: string; label: string; estimated: boolean };
 
-// FLAGGED 2026-09-14 (Claude, HP autonomous session): first-form-latin-6.ts's
-// own week-by-week content shows REAL class content (incl. a Latin Quiz) for
-// Sep 28 - Oct 2 ("Week 7") — directly contradicting the Fall Break dates
-// below — and has an unexplained gap Oct 12-16 instead (no lesson entry for
-// that week at all). One of these two "confirmed real" sources is wrong. Did
-// NOT guess which and silently change it; currentLessonNumber() below is now
-// closure-aware either way, but the wrong date here will still make
-// week-ahead/pacing display incorrectly for that stretch until resolved
-// against Jacob's actual KSC calendar (same osascript-pull method as the
-// note above this list).
 export const RCA_CLOSURES: RcaClosure[] = [
   { start: "2026-08-15", end: "2026-08-15", label: "Solemnity of the Assumption of the BVM", estimated: false },
   { start: "2026-09-07", end: "2026-09-07", label: "Labor Day", estimated: false },
   { start: "2026-09-28", end: "2026-10-02", label: "Fall Break", estimated: false },
   { start: "2026-11-23", end: "2026-11-27", label: "Thanksgiving Break", estimated: false },
-  { start: "2026-12-07", end: "2026-12-07", label: "Solemnity of the Immaculate Conception", estimated: false },
+  { start: "2026-12-08", end: "2026-12-08", label: "Solemnity of the Immaculate Conception", estimated: false },
   { start: "2026-12-21", end: "2027-01-08", label: "Christmas Break", estimated: false },
   { start: "2027-02-15", end: "2027-02-19", label: "Mid-Winter Break", estimated: false },
   { start: "2027-03-22", end: "2027-04-02", label: "Easter Break", estimated: false },
