@@ -515,7 +515,9 @@ const ghostBtn: React.CSSProperties = {
   cursor: "pointer",
 };
 
-// ─── real-exam registration info (verified against ets.org + the GCU FEC email, 2026-12-03) ──
+// ─── real-exam registration info (verified against ets.org + the GCU FEC email, 2026-12-03;
+// Bridge Assessment + official "Teaching Reading" (7002) name re-verified against praxis.ets.org
+// and the Kansas qualifying-score tool, 2026-12-08) ──
 const PRAXIS_FEES: { code: string; name: string; fee: number }[] = [
   { code: "7002", name: "Teaching Reading", fee: 85 },
   { code: "7003", name: "Mathematics", fee: 64 },
@@ -602,6 +604,17 @@ function RegisterInfo({ days }: { days: number }) {
             ETS waives one Subject Assessment/year if you're on financial aid with a FAFSA EFC ≤ $3,000 — form
             + current Enrollment Verification Certificate to PraxisFeeWaiver@ets.org. One-per-year, limited
             slots per test date, first-come.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Near-miss safety net
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            <strong>Praxis Bridge</strong> applies to 7003, 7004, and 7005 only (not 7002). If you score
+            within 1 SEM of the Kansas passing line (~5-9 points short), ETS contacts you automatically to
+            offer a 45-minute Bridge module instead of a full retake — much faster than the 30-day retake
+            wait. No action needed to opt in; just don't assume a near-miss means redoing the whole test.
           </p>
         </div>
       </div>
