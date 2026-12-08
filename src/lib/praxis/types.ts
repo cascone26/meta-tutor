@@ -32,7 +32,7 @@ export interface PraxisSubtestMeta {
 export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
   reading: {
     code: "7002",
-    name: "Reading & Language Arts",
+    name: "Teaching Reading",
     passing: 143,
     scale: [100, 200],
     blurb:
