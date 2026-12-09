@@ -1,4 +1,4 @@
-import { PraxisQuestion, PraxisSubtest, PRAXIS_SUBTEST_ORDER } from "./types";
+import { PraxisQuestion, PraxisSubtest, PraxisDifficulty, PRAXIS_SUBTEST_ORDER } from "./types";
 import { PRAXIS_QUESTIONS } from "./questions";
 
 export * from "./types";
@@ -11,6 +11,21 @@ export function getPraxisBank(): PraxisQuestion[] {
 export function getBySubtest(subtest: PraxisSubtest | "all"): PraxisQuestion[] {
   if (subtest === "all") return PRAXIS_QUESTIONS;
   return PRAXIS_QUESTIONS.filter((q) => q.subtest === subtest);
+}
+
+export function filterByDifficulty(
+  qs: PraxisQuestion[],
+  difficulty: PraxisDifficulty | "all"
+): PraxisQuestion[] {
+  if (difficulty === "all") return qs;
+  return qs.filter((q) => q.difficulty === difficulty);
+}
+
+export function getDifficultyCounts(subtest: PraxisSubtest | "all"): Record<string, number> {
+  const qs = getBySubtest(subtest);
+  const counts: Record<string, number> = { all: qs.length, easy: 0, medium: 0, hard: 0 };
+  for (const q of qs) counts[q.difficulty]++;
+  return counts;
 }
 
 export function shuffle<T>(arr: T[]): T[] {
