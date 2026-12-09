@@ -6,14 +6,17 @@ import {
   PraxisQuestion,
   PraxisSubtest,
   PraxisProgress,
+  PraxisDifficulty,
   PRAXIS_SUBTESTS,
   PRAXIS_SUBTEST_ORDER,
   PRAXIS_DEADLINE,
   QUIZ_SIZES,
   TIMER_OPTIONS,
+  DIFFICULTY_ORDER,
   getRandomQuestions,
   getBySubtest,
   getSubtestCounts,
+  filterByDifficulty,
   shuffle,
   loadProgress,
   saveProgress,
@@ -23,6 +26,7 @@ import {
 
 type Phase = "hub" | "playing" | "results";
 type Scope = PraxisSubtest | "all";
+type DifficultyScope = PraxisDifficulty | "all";
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
@@ -45,6 +49,7 @@ export default function PraxisPage() {
   const [progress, setProgress] = useState<PraxisProgress>(() => loadProgress());
   const [quizSize, setQuizSize] = useState<number>(15);
   const [timer, setTimer] = useState<number>(0);
+  const [difficulty, setDifficulty] = useState<DifficultyScope>("all");
 
   // session state
   const [questions, setQuestions] = useState<PraxisQuestion[]>([]);
@@ -64,16 +69,19 @@ export default function PraxisPage() {
   const startSession = useCallback(
     (scope: Scope, mode: "practice" | "review") => {
       let pool: PraxisQuestion[];
+      const base = filterByDifficulty(getBySubtest(scope), difficulty);
+      const fallback = getBySubtest(scope); // ignore difficulty filter if it empties the pool
       if (mode === "review") {
         // questions answered wrong recently (Leitner box 1) or never mastered
-        const weak = getBySubtest(scope).filter((q) => {
+        const weak = base.filter((q) => {
           const c = progress.cards[q.id];
           return c && c.seen > 0 && c.box <= 2;
         });
-        pool = shuffle(weak.length ? weak : getBySubtest(scope)).slice(0, quizSize);
+        const source = weak.length ? weak : base.length ? base : fallback;
+        pool = shuffle(source).slice(0, quizSize);
       } else {
         // prefer least-seen questions for practice
-        const bank = getBySubtest(scope);
+        const bank = base.length ? base : fallback;
         const sorted = [...bank].sort((a, b) => {
           const ca = progress.cards[a.id]?.seen ?? 0;
           const cb = progress.cards[b.id]?.seen ?? 0;
@@ -91,7 +99,7 @@ export default function PraxisPage() {
       setRemaining(timer);
       setPhase("playing");
     },
-    [progress, quizSize, timer]
+    [progress, quizSize, timer, difficulty]
   );
 
   const current = questions[idx];
@@ -195,6 +203,7 @@ export default function PraxisPage() {
         </header>
 
         <RegisterInfo days={days} />
+        <StruggleInfo />
 
         {/* session controls */}
         <div
@@ -220,6 +229,13 @@ export default function PraxisPage() {
             {TIMER_OPTIONS.map((t) => (
               <Pill key={t} active={timer === t} onClick={() => setTimer(t)}>
                 {t === 0 ? "Off" : `${t}s`}
+              </Pill>
+            ))}
+          </Control>
+          <Control label="Difficulty">
+            {(["all", ...DIFFICULTY_ORDER] as DifficultyScope[]).map((d) => (
+              <Pill key={d} active={difficulty === d} onClick={() => setDifficulty(d)}>
+                {d === "all" ? "All" : d[0].toUpperCase() + d.slice(1)}
               </Pill>
             ))}
           </Control>
@@ -251,6 +267,34 @@ export default function PraxisPage() {
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{meta.code}</span>
                 </div>
                 <p style={{ fontSize: 13, color: "var(--muted)", margin: 0, lineHeight: 1.45 }}>{meta.blurb}</p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      padding: "0.2rem 0.55rem",
+                      borderRadius: 999,
+                      background: meta.firstAttemptPassRate <= 0.7 ? "rgba(200,80,80,0.12)" : "var(--surface-hover)",
+                      color: meta.firstAttemptPassRate <= 0.7 ? "#c85050" : "var(--muted)",
+                    }}
+                    title="Reported first-attempt pass rate (Education Week / test-prep aggregation of ETS data, not an official ETS figure)"
+                  >
+                    ~{Math.round(meta.firstAttemptPassRate * 100)}% pass 1st try
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      padding: "0.2rem 0.55rem",
+                      borderRadius: 999,
+                      background: "var(--surface-hover)",
+                      color: "var(--muted)",
+                    }}
+                    title="Real exam pacing, computed from ETS's published question count and time per subtest"
+                  >
+                    {meta.secPerQuestion}s/question on test day
+                  </span>
+                </div>
 
                 {/* readiness meter */}
                 <div>
@@ -332,8 +376,28 @@ export default function PraxisPage() {
     return (
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "2rem 1.25rem 4rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <span style={{ fontSize: 13, color: "var(--muted)" }}>
+          <span style={{ fontSize: 13, color: "var(--muted)", display: "flex", alignItems: "center", gap: 8 }}>
             {meta.name} · {idx + 1}/{questions.length}
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 700,
+                textTransform: "uppercase",
+                letterSpacing: 0.3,
+                padding: "0.1rem 0.5rem",
+                borderRadius: 999,
+                background:
+                  current.difficulty === "hard"
+                    ? "rgba(200,80,80,0.14)"
+                    : current.difficulty === "medium"
+                    ? "rgba(209,161,58,0.16)"
+                    : "rgba(80,160,100,0.14)",
+                color:
+                  current.difficulty === "hard" ? "#c85050" : current.difficulty === "medium" ? "#b4860f" : "#4f9e6a",
+              }}
+            >
+              {current.difficulty}
+            </span>
           </span>
           {timer > 0 && chosen === null && (
             <span style={{ fontSize: 13, fontWeight: 700, color: remaining <= 5 ? "#c85050" : "var(--muted)" }}>
@@ -615,6 +679,114 @@ function RegisterInfo({ days }: { days: number }) {
             within 1 SEM of the Kansas passing line (~5-9 points short), ETS contacts you automatically to
             offer a 45-minute Bridge module instead of a full retake — much faster than the 30-day retake
             wait. No action needed to opt in; just don't assume a near-miss means redoing the whole test.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── where candidates actually struggle (researched 2026-12-08) ──────────────
+// Sourced from ETS's own "Understanding Your Praxis Scores 2025-26" (SEM/APR
+// by subtest, exam-day calculator policy) + Education Week/test-prep
+// aggregation of first-attempt subtest pass rates (secondary, flagged as
+// such). The counter-intuitive finding: Science and Social Studies have the
+// LOWEST first-attempt pass rates (~66%), not Math (~74%) despite Math having
+// the widest score spread (SEM 9.2, APR 33pts) — Math test-takers vary more,
+// but still pass more often on the first try than Science/Social candidates.
+// No ETS-published breakdown exists below the whole-subtest level (e.g. which
+// specific Math or Science topics drive misses) — flagged honestly below.
+function StruggleInfo() {
+  const bySubtest = PRAXIS_SUBTEST_ORDER.map((s) => ({ s, meta: PRAXIS_SUBTESTS[s] })).sort(
+    (a, b) => a.meta.firstAttemptPassRate - b.meta.firstAttemptPassRate
+  );
+  return (
+    <div
+      style={{
+        background: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: 14,
+        padding: "1.15rem 1.25rem",
+        marginBottom: "1.5rem",
+      }}
+    >
+      <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 4 }}>
+        Where candidates actually struggle
+      </div>
+      <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "0 0 12px" }}>
+        Researched 2026-12-08 against ETS's own score-report data plus Education Week's
+        first-attempt pass-rate aggregation — not guesswork.
+      </p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 14 }}>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            First-attempt pass rate, worst to best
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.7 }}>
+            {bySubtest.map(({ s, meta }) => (
+              <li key={s}>
+                <strong>{meta.name}</strong> ({meta.code}) — ~{Math.round(meta.firstAttemptPassRate * 100)}%
+              </li>
+            ))}
+          </ul>
+          <p style={{ fontSize: 13, marginTop: 8, marginBottom: 0 }}>
+            <strong>Science and Social Studies are the real bottleneck</strong> (~66% each), not Math
+            — the subject most people assume is hardest. Don&apos;t under-practice them just because
+            they feel less technical than math.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Real exam pacing (ETS question counts ÷ time)
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, lineHeight: 1.7 }}>
+            {[...PRAXIS_SUBTEST_ORDER]
+              .map((s) => ({ s, meta: PRAXIS_SUBTESTS[s] }))
+              .sort((a, b) => a.meta.secPerQuestion - b.meta.secPerQuestion)
+              .map(({ s, meta }) => (
+                <li key={s}>
+                  <strong>{meta.name}</strong> — {meta.secPerQuestion}s/question
+                </li>
+              ))}
+          </ul>
+          <p style={{ fontSize: 13, marginTop: 8, marginBottom: 0 }}>
+            Social Studies gives you the least time per question of all four (60s vs. Reading/Math&apos;s
+            82.5s) — likely a real contributor to its low pass rate. Practice it with the 60s timer
+            pill above, not untimed.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Score variability (SEM)
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            Math has the widest score spread of any subtest (SEM 9.2, a 33-point average performance
+            range) — test-takers&apos; Math scores swing the most from attempt to attempt. Reading is
+            the most consistent (SEM 6.5, 20-point range). Source: ETS&apos;s own score-report PDF.
+          </p>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Exam-day calculator (Math only)
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            An on-screen TI-30XS MultiView or TI-84 is provided for 7003 — your own calculator is NOT
+            allowed. If you&apos;re used to a physical calculator, spend at least one practice session
+            on ETS&apos;s on-screen version before test day so the interface isn&apos;t a surprise.
+          </p>
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 }}>
+            Honest gap in the research
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, margin: 0 }}>
+            ETS does not publicly publish which specific topics within a subtest (e.g. fractions vs.
+            geometry in Math, or life vs. physical science) drive the misses — that granularity isn&apos;t
+            available anywhere, official or third-party. The best substitute is this app&apos;s own
+            per-subtest readiness tracker above, plus the <strong>Difficulty</strong> filter below —
+            use &quot;Hard&quot; mode on Science and Social Studies specifically, since those are the two
+            subtests with the lowest first-attempt pass rate.
           </p>
         </div>
       </div>

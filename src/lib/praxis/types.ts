@@ -4,6 +4,8 @@
 
 export type PraxisSubtest = "reading" | "math" | "social" | "science";
 
+export type PraxisDifficulty = "easy" | "medium" | "hard";
+
 export interface PraxisQuestion {
   id: string;
   subtest: PraxisSubtest;
@@ -15,9 +17,17 @@ export interface PraxisQuestion {
   /** Index into options of the correct answer. */
   answer: number;
   explanation: string;
+  /**
+   * Heuristic difficulty estimate (passage length, question length, multi-step
+   * explanations, negation/trap wording) — a relative study-aid ranking within
+   * this bank, NOT an ETS-certified item difficulty. Tagged 2026-12-08.
+   */
+  difficulty: PraxisDifficulty;
   /** false = machine-expanded, not yet human-reviewed. */
   verified: boolean;
 }
+
+export const DIFFICULTY_ORDER: PraxisDifficulty[] = ["easy", "medium", "hard"];
 
 export interface PraxisSubtestMeta {
   code: string;
@@ -27,6 +37,19 @@ export interface PraxisSubtestMeta {
   /** [min, max] of the reported scaled-score range. */
   scale: [number, number];
   blurb: string;
+  /**
+   * Real exam pacing, computed from ETS's own published question counts/times
+   * for the combined 7001 delivery (verified 2026-12-08): Reading 80q/110min,
+   * Math 40q/55min, Science 50q/55min, Social Studies 55q/55min (225q/275min
+   * total). Social Studies and Science run the tightest clock.
+   */
+  secPerQuestion: number;
+  /**
+   * First-attempt pass rate as reported via Education Week/test-prep
+   * aggregation of ETS data (secondary source, not an ETS official figure —
+   * flagged as such in the UI). Verified 2026-12-08.
+   */
+  firstAttemptPassRate: number;
 }
 
 export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
@@ -37,6 +60,8 @@ export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
     scale: [100, 200],
     blurb:
       "Foundational reading, comprehension, writing conventions, vocabulary, and literacy instruction.",
+    secPerQuestion: 82.5,
+    firstAttemptPassRate: 0.77,
   },
   math: {
     code: "7003",
@@ -45,6 +70,8 @@ export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
     scale: [100, 200],
     blurb:
       "Number sense, operations, algebra, geometry & measurement, and data/statistics/probability.",
+    secPerQuestion: 82.5,
+    firstAttemptPassRate: 0.74,
   },
   social: {
     code: "7004",
@@ -53,6 +80,8 @@ export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
     scale: [100, 200],
     blurb:
       "U.S. & world history, government/civics, geography, and economics.",
+    secPerQuestion: 60,
+    firstAttemptPassRate: 0.66,
   },
   science: {
     code: "7005",
@@ -61,6 +90,8 @@ export const PRAXIS_SUBTESTS: Record<PraxisSubtest, PraxisSubtestMeta> = {
     scale: [100, 200],
     blurb:
       "Life science, physical science, earth & space science, and scientific inquiry.",
+    secPerQuestion: 66,
+    firstAttemptPassRate: 0.66,
   },
 };
 
