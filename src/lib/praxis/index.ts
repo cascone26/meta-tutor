@@ -57,7 +57,7 @@ export function getSubtestCounts(): Record<string, number> {
 
 // ─── Progress (localStorage) ────────────────────────────────────────────────
 // Per-question mastery via a simple Leitner box (0=new … 5=mastered). Answered
-// correctly → box up; wrong → back to box 1. Readiness per subtest = weighted
+// correctly → box up; wrong → back to box 0. Readiness per subtest = weighted
 // mastery mapped onto the scaled-score range, so the learner sees an estimate
 // against the real Kansas passing line.
 
@@ -116,7 +116,7 @@ export function recordAnswer(
   today: string
 ): PraxisProgress {
   const prev = p.cards[q.id] ?? { box: 0, seen: 0, correct: 0, lastSeen: today };
-  const box = correct ? Math.min(5, prev.box + 1) : 1;
+  const box = correct ? Math.min(5, prev.box + 1) : 0;
   return {
     ...p,
     cards: {
