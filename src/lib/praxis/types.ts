@@ -18,9 +18,15 @@ export interface PraxisQuestion {
   answer: number;
   explanation: string;
   /**
-   * Heuristic difficulty estimate (passage length, question length, multi-step
-   * explanations, negation/trap wording) — a relative study-aid ranking within
-   * this bank, NOT an ETS-certified item difficulty. Tagged 2026-12-08.
+   * Difficulty rated against absolute cognitive-demand criteria (single-fact
+   * recall = easy; one layer of translation/application = medium; multi-step
+   * synthesis or an easily-confused/trap concept = hard) — judged question by
+   * question with NO target distribution, so subtests land wherever they
+   * genuinely fall (math skews easy at this grade level; reading/social skew
+   * less so). A study-aid ranking within this bank, NOT an ETS-certified item
+   * difficulty. Re-tagged 2026-12-09 after the first pass (percentile-forced,
+   * surface-feature-based) produced backwards results, e.g. a one-step linear
+   * equation outranking a two-variable one.
    */
   difficulty: PraxisDifficulty;
   /** false = machine-expanded, not yet human-reviewed. */
