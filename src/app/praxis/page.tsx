@@ -10,6 +10,7 @@ import {
   PRAXIS_SUBTESTS,
   PRAXIS_SUBTEST_ORDER,
   PRAXIS_DEADLINE,
+  PRAXIS_APPOINTMENT,
   QUIZ_SIZES,
   TIMER_OPTIONS,
   DIFFICULTY_ORDER,
@@ -60,6 +61,7 @@ export default function PraxisPage() {
 
   const counts = useMemo(() => getSubtestCounts(), []);
   const days = daysUntil(PRAXIS_DEADLINE);
+  const daysToTest = daysUntil(PRAXIS_APPOINTMENT.date);
 
   // reload progress from storage on mount (in case another tab changed it)
   useEffect(() => {
@@ -198,6 +200,22 @@ export default function PraxisPage() {
             }}
           >
             {days > 0 ? `${days} days to the Feb 1, 2027 exam deadline` : "Deadline passed — reschedule ASAP"}
+          </div>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "0.4rem 0.85rem",
+              borderRadius: 999,
+              background: "rgba(80,160,100,0.14)",
+              color: "#4f9e6a",
+              fontWeight: 600,
+              fontSize: 14,
+              marginLeft: 8,
+            }}
+          >
+            ✓ Booked: {PRAXIS_APPOINTMENT.location}, {daysToTest > 0 ? `${daysToTest} days away` : "today"} — Dec 15, {PRAXIS_APPOINTMENT.time}
           </div>
           <p style={{ color: "var(--muted)", fontSize: 14, marginTop: 10 }}>{sessionsSummary}</p>
         </header>
@@ -604,7 +622,7 @@ function RegisterInfo({ days }: { days: number }) {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", flexWrap: "wrap", gap: 8 }}>
-        <span style={{ fontWeight: 700, fontSize: 16 }}>Register for the real exam — this is the open item</span>
+        <span style={{ fontWeight: 700, fontSize: 16 }}>Registration reference — already booked for Dec 15</span>
         <a
           href="https://praxis.ets.org/test-taker/register-process.html"
           target="_blank"
