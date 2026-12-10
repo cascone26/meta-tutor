@@ -112,5 +112,14 @@ export const PRAXIS_SUBTEST_ORDER: PraxisSubtest[] = [
 // missed Aug 2026 window). Used for the countdown.
 export const PRAXIS_DEADLINE = "2027-02-01";
 
+// Real, confirmed ETS appointment — booked and paid 2026-12-09. At Home testing,
+// $226.60 total. Estimated score date 2027-01-08 after 5pm EST.
+export const PRAXIS_APPOINTMENT = {
+  date: "2026-12-15",
+  time: "7:30 AM CST",
+  location: "At Home",
+  estimatedScoreDate: "2027-01-08",
+};
+
 export const QUIZ_SIZES = [10, 15, 20, 25] as const;
 export const TIMER_OPTIONS = [0, 30, 60, 90] as const; // seconds per question; 0 = untimed
