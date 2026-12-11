@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sessionEmail } from "@/lib/dev-auth";
 import { getSupabase } from "@/lib/supabase";
+import { triviaProgressAdapter } from "@/lib/trivia-progress-adapter";
+import { upsertSubjectSnapshot } from "@/lib/tutor-core/profile-aggregator";
+
+async function syncLearnerProfile(userEmail: string): Promise<void> {
+  try {
+    const snapshot = await triviaProgressAdapter.getSummaryForProfile(userEmail);
+    await upsertSubjectSnapshot(userEmail, snapshot);
+  } catch (e) {
+    console.error("Failed to sync learner profile:", e);
+  }
+}
 
 export async function GET(req: NextRequest) {
   const userEmail = await sessionEmail(req);
@@ -105,6 +116,7 @@ export async function POST(req: NextRequest) {
         console.error("[trivia updateProgress error]", error);
         return new Response("Failed to update progress", { status: 500 });
       }
+      await syncLearnerProfile(userEmail);
       return NextResponse.json({ ok: true });
     }
 

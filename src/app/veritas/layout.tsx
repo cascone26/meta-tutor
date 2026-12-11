@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EB_Garamond } from "next/font/google";
 import { usePathname } from "next/navigation";
 import VeritasSidebar from "@/components/veritas/VeritasSidebar";
+import SubjectTimeTracker from "@/components/SubjectTimeTracker";
 import "./veritas-theme.css";
 
 const garamond = EB_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-veritas" });
@@ -17,6 +18,7 @@ export default function VeritasLayout({ children }: { children: React.ReactNode 
   if (isHome) {
     return (
       <div className={`${garamond.variable} veritas-gold h-full overflow-y-auto bg-stone-950 text-stone-200`} style={{ fontFamily: "var(--font-veritas)" }}>
+        <SubjectTimeTracker subjectId="veritas" />
         <Link href="/" className="fixed left-4 top-4 z-20 text-xs text-stone-600 hover:text-stone-400 transition-colors">
           ← Hub
         </Link>
@@ -27,6 +29,7 @@ export default function VeritasLayout({ children }: { children: React.ReactNode 
 
   return (
     <div className={`${garamond.variable} veritas-gold flex h-full bg-stone-950 text-stone-200`} style={{ fontFamily: "var(--font-veritas)" }}>
+      <SubjectTimeTracker subjectId="veritas" />
       <div className="hidden lg:block">
         <VeritasSidebar />
       </div>

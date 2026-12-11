@@ -1,5 +1,6 @@
 import DevotionsNav from "@/components/devotions/DevotionsNav";
 import OfflineRegister from "@/components/devotions/OfflineRegister";
+import SubjectTimeTracker from "@/components/SubjectTimeTracker";
 
 // Scoped "candlelight" theme for the whole Devotions subject — warm gold on near-black,
 // distinct from Veritas's amber-on-stone and Guitar's wood tones. Lives entirely in this
@@ -63,6 +64,7 @@ export default function DevotionsLayout({ children }: { children: React.ReactNod
       <div aria-hidden className="pointer-events-none fixed rounded-full" style={{ width: 360, height: 360, top: "-6%", left: "4%", background: "radial-gradient(circle, var(--d-accent-wash) 0%, transparent 70%)", filter: "blur(50px)", animation: "floatSlow 16s ease-in-out infinite" }} />
       <div aria-hidden className="pointer-events-none fixed rounded-full" style={{ width: 300, height: 300, bottom: "-4%", right: "6%", background: "radial-gradient(circle, var(--d-accent-wash) 0%, transparent 70%)", filter: "blur(55px)", animation: "floatSlower 20s ease-in-out infinite" }} />
 
+      <SubjectTimeTracker subjectId="devotions" />
       <OfflineRegister />
       <DevotionsNav />
       <div className="relative z-10">{children}</div>
