@@ -1,5 +1,69 @@
 # Meta Tutor — Status
 
+## (Jacob) Cross-subject usage tracking, Chess engagement, Riemann dashboard (2026-12-10)
+Jacob asked what Meta Tutor has and what could be built out further. Follow-up: leave
+Praxis alone, Chess is "kinda meh," wants a tracking system for what he actually uses/
+spends time on, and Riemann is "not something I've really gone on." PR #70, merged to
+`main` with `--admin` after CI passed (`build` check, 2m6s).
+
+**Tracking foundation**: the cross-subject learner profile (`/learner-profile`,
+`mt_learner_profile`, `SubjectProgressAdapter`) already existed but only RCA + Latin Lab
+had adopted it. Added 4 more adapters — Chess (rolls up `chess` + `chess-puzzles`),
+Riemann, Guitar (all read the existing generic `mt_quiz_history`/`mt_wrong_answers`
+backend), and Trivia (reads its own SRS/category-stats tables) — wired into their save
+routes the same way RCA's already was. New `mt_subject_usage` table + `useSubjectTime()`
+hook (visibility-aware active-time accumulator) wired into all 8 of Jacob's subject
+layouts, including Veritas/Devotions which have zero other server-side tracking — gives
+real time-on-page regardless of how mature a subject's own backend is. `/learner-profile`
+gained a "where your time actually goes" ranked section from that data.
+
+**Chess**: `nextPuzzle()` now weights selection toward puzzle themes with real miss
+history (`mt_wrong_answers`, subject=`chess-puzzles`) instead of pure uniform random —
+data that was already being collected via `logWrongAnswer` but never read back. Added
+`ChessTrend` — a real accuracy-over-time sparkline from existing game history (percentage
+was already computed per game, just never visualized), and a Puzzle-of-the-Day + streak
+(`chess-daily-streak.ts`, localStorage, same pattern as `guitar/progress.ts`'s practice
+streak).
+
+**Riemann**: new `RiemannDashboard` home view — 3 stat tiles (lesson N/12, checks run,
+accuracy), a "Continue — Lesson N" button, and a full browsable 12-lesson list with
+done/current/upcoming state — copies Latin Lab's proven 12/5 dashboard pattern rather
+than inventing a new one. Pulled the lesson-pointer localStorage key out of
+`RiemannLessonViewer` into `riemann-lesson-pointer.ts` so the dashboard and lesson viewer
+share one source of truth; `RiemannLessonViewer` gained a `startAt` prop so picking any
+lesson from the list jumps straight there.
+
+**Needs a manual step**: `supabase-schema-subject-usage.sql` is new, additive-only (one
+new table, no ALTERs), but per this repo's own DDL convention needs to be pasted into the
+Supabase SQL Editor — no sanctioned headless path to run it against the shared production
+DB. Until applied, usage-tracking reads/writes just no-op/degrade to empty.
+
+**Found during verification, not caused by this work**: the shared Supabase project
+(`jqeypwrmsgjsmggdgvgd`, also backs LessonDraft) was returning Cloudflare 522 timeouts on
+every real table query at verification time — confirmed project-wide via direct
+supabase-js calls outside Next.js entirely (bare REST root answers instantly; any actual
+table query hangs ~20s then fails). Classic paused-free-tier-project signature. Needs a
+manual "Restore" in the Supabase dashboard — flagged to Jacob directly, not silently
+worked around.
+
+**Verification**: `npx tsc --noEmit` and `npm run build` (157/157 pages) clean after each
+of the 4 commits. Real Playwright pass (`scripts/mt-tracking-verify.mjs`, new, kept as a
+reusable regression check) against a running dev server with the dev-preview auth bypass:
+Riemann dashboard (continue button, seeded-lesson-4 state, list-click navigation,
+breadcrumb back), Chess puzzle mode (daily banner + fresh streak), and `/learner-profile`
+rendering its real graceful-degradation empty state under the live Supabase outage above
+— zero `pageerror`/`console.error` events across any screen. Own-eyes screenshot review
+(not just the script's assertions) of all three new screens via the `~/estate/data/renders/`
+hook-exempt path, confirmed visually correct. Did not verify an actual end-to-end DB write
+(e.g. saving a chess game → seeing it land in `mt_learner_profile`) since the DB was down
+at verification time — that's the one open item once the project is restored and the new
+table is applied.
+
+**Also**: a cleanup command (`pkill -f "next dev"`) during verification was too broadly
+scoped and killed Jacob's already-running LessonDraft dev server on :3000 by accident —
+restarted it immediately, confirmed back up (200 OK). Scoping mistake, not an app bug;
+noted here so it isn't mistaken for something this PR did to LessonDraft's code.
+
 ## (Jacob) RCA lesson assistant: real chat bubbles instead of plain-text rows (2026-12-10)
 Jacob: "i still dont like the chat format or anything" on the floating Lesson assistant panel
 (`RcaAssistant.tsx`). Follow-up Q&A narrowed it to two things: the bubble-less plain-text layout
