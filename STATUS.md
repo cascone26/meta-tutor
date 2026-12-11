@@ -1,5 +1,32 @@
 # Meta Tutor — Status
 
+## (Jacob) RCA lesson assistant: real chat bubbles instead of plain-text rows (2026-12-10)
+Jacob: "i still dont like the chat format or anything" on the floating Lesson assistant panel
+(`RcaAssistant.tsx`). Follow-up Q&A narrowed it to two things: the bubble-less plain-text layout
+(tiny uppercase "YOU"/"ASSISTANT" labels, no visual turn separation) and a bland washed-out
+palette; wanted it redone as a modern messenger (iMessage/Slack-style).
+
+Redesigned: blue right-aligned bubbles for the user, white left-aligned bubbles with a small bird
+avatar for the assistant (avatar only rendered on the first bubble of a consecutive run, like a
+real messenger groups turns), rounded bubble with one "tail" corner, a punchier solid-blue header
+(was pale `#e8f2f8`), a three-dot typing indicator while a response streams in (replacing a blank
+bubble), and a paper-plane icon send button instead of a text "Send" button. Branch
+`jacob/rca-assistant-chat-bubbles`, PR #68, merged to main.
+
+Also fixed a latent bug found while reviewing the redesign: `.prose ul`/`.prose ol` in
+`globals.css` never set `list-style`, so Tailwind's preflight (which zeroes list-style on ul/ol)
+left every bullet/numbered list in any AI chat using `formatMarkdown()` rendering with no glyphs
+at all — not just this panel. One-line fix, same file.
+
+**Verified**: `npx tsc --noEmit` / `npx eslint` clean. Rendered for real — built a temporary
+throwaway route (`src/app/previewchat123`, deleted after) seeded with representative messages,
+used the existing dev-preview auth bypass (`x-dev-preview: 1`, gated to non-production) to get a
+headless Playwright browser past login without real OAuth, screenshotted, and read the screenshot
+directly (own vision) rather than trusting the code alone — confirmed bubble alignment/avatar
+grouping/typing-dot animation/bullet rendering all look right before shipping. CI (`tsc` + build)
+passed on PR #68; merged with admin override since the branch-protection "pull request required"
+check isn't a human-approval gate per this repo's own convention (see `CLAUDE.md`).
+
 ## (Jacob) Fixed two real date bugs: Immaculate Conception off by a day, and every spring-semester lesson date off by a week (2026-12-07)
 Jacob: "i have an issue. the dates and lesson plans do not add up correctly!" — screenshotted his "6th
 Grade lesson plans- 2026-2027" Google Doc (Week 15's Tuesday column reads "Solemnity of the Immaculate
