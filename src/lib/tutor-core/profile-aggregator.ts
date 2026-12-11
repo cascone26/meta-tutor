@@ -4,7 +4,7 @@
 // app/api/**/route.ts file, same convention as src/lib/latin-lab/server-progress.ts.
 import { getSupabase } from "@/lib/supabase";
 import { getPrepContact, isSyntheticSubject } from "@/lib/prep-store";
-import type { SubjectSnapshot, LearnerProfile, AmbientInsight } from "./types";
+import type { SubjectSnapshot, LearnerProfile, AmbientInsight, SubjectUsage } from "./types";
 
 type ProfileRow = {
   subject_id: string;
@@ -71,14 +71,38 @@ export async function upsertSubjectSnapshot(userEmail: string, snapshot: Subject
   );
 }
 
+async function getUsage(userEmail: string): Promise<SubjectUsage[]> {
+  // Mirrors /api/subject-usage's own GET rollup — duplicated rather than imported since
+  // that route is the client-facing read path and this one is server-to-server inside
+  // getLearnerProfile; see profile-aggregator.ts's own header comment on import scoping.
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString().split("T")[0];
+  const supabase = getSupabase();
+  const { data } = await supabase
+    .from("mt_subject_usage")
+    .select("subject_id, usage_date, minutes, visits")
+    .eq("user_email", userEmail)
+    .gte("usage_date", sevenDaysAgo);
+
+  const totals = new Map<string, SubjectUsage>();
+  for (const row of data || []) {
+    const t = totals.get(row.subject_id) ?? { subjectId: row.subject_id, minutes7d: 0, visits7d: 0, lastUsedAt: null };
+    t.minutes7d += Number(row.minutes) || 0;
+    t.visits7d += Number(row.visits) || 0;
+    if (!t.lastUsedAt || row.usage_date > t.lastUsedAt) t.lastUsedAt = row.usage_date;
+    totals.set(row.subject_id, t);
+  }
+  return [...totals.values()].sort((a, b) => b.minutes7d - a.minutes7d);
+}
+
 export async function getLearnerProfile(userEmail: string): Promise<LearnerProfile> {
   const supabase = getSupabase();
-  const [{ data }, ambientInsight] = await Promise.all([
+  const [{ data }, ambientInsight, usage] = await Promise.all([
     supabase
       .from("mt_learner_profile")
       .select("subject_id, accuracy, sample_size, weak_areas, due_count, last_activity_at, updated_at")
       .eq("user_email", userEmail),
     getAmbientInsight(userEmail),
+    getUsage(userEmail),
   ]);
 
   // Drop the synthetic rows prep-store.ts uses for prep tasks / prep-contact — they
@@ -98,5 +122,5 @@ export async function getLearnerProfile(userEmail: string): Promise<LearnerProfi
     rows[0]?.updated_at ?? new Date(0).toISOString()
   );
 
-  return { userEmail, subjects, ambientInsight, updatedAt };
+  return { userEmail, subjects, usage, ambientInsight, updatedAt };
 }

@@ -7,6 +7,7 @@ import ProfileStats from "@/components/learner-profile/ProfileStats";
 import WeakAreasList from "@/components/learner-profile/WeakAreasList";
 import SubjectBreakdown from "@/components/learner-profile/SubjectBreakdown";
 import AmbientInsights from "@/components/learner-profile/AmbientInsights";
+import TimeSpent from "@/components/learner-profile/TimeSpent";
 import { subjectLabel } from "@/components/learner-profile/subject-label";
 
 function recommend(profile: LearnerProfile): string | null {
@@ -37,7 +38,8 @@ export default function LearnerProfilePage() {
     <div className="max-w-2xl mx-auto px-5 py-6">
       <h1 className="text-2xl font-bold mb-1" style={{ color: "#e8e6f0" }}>Learning Profile</h1>
       <p className="text-sm mb-5" style={{ color: "#8087a0" }}>
-        One place, everything you're working on — pulled from Latin Lab and RCA so far, more subjects join as they adopt it.
+        One place, everything you're working on — accuracy/weak-areas from RCA, Latin Lab, Chess, Riemann,
+        Guitar, and Trivia; real time-spent from every subject, including Veritas and Devotions.
       </p>
 
       {error && (
@@ -57,6 +59,7 @@ export default function LearnerProfilePage() {
               <p className="text-sm" style={{ color: "#c3cbf0" }}>{recommend(profile)}</p>
             </div>
           )}
+          <TimeSpent usage={profile.usage} />
           <AmbientInsights insight={profile.ambientInsight} />
           <WeakAreasList profile={profile} />
           <SubjectBreakdown profile={profile} />

@@ -55,8 +55,32 @@ export const PUZZLES: Puzzle[] = [
     explain: "Stepping to the side takes the opposition — the only way to escort the pawn home against best defense." },
 ];
 
-export function nextPuzzle(excludeIds: string[]): Puzzle {
+// Weight selection toward themes the player actually keeps missing (from
+// mt_wrong_answers, subject="chess-puzzles") — "drill your actual weaknesses" was the
+// hub's own tagline but puzzle selection never used the weak-theme data it already
+// collects. weakThemeCounts is optional so unweighted callers (and the daily puzzle,
+// which must be deterministic by date, not by miss history) are unaffected.
+export function nextPuzzle(excludeIds: string[], weakThemeCounts?: Record<string, number>): Puzzle {
   const pool = PUZZLES.filter((p) => !excludeIds.includes(p.id));
   const from = pool.length > 0 ? pool : PUZZLES;
-  return from[Math.floor(Math.random() * from.length)];
+
+  if (!weakThemeCounts || Object.keys(weakThemeCounts).length === 0) {
+    return from[Math.floor(Math.random() * from.length)];
+  }
+
+  const weighted = from.flatMap((p) => {
+    const misses = weakThemeCounts[p.theme] ?? 0;
+    const weight = 1 + Math.min(misses, 4); // cap so one hammered theme can't crowd out everything else
+    return Array(weight).fill(p);
+  });
+  return weighted[Math.floor(Math.random() * weighted.length)];
+}
+
+// Deterministic "Puzzle of the Day" — same puzzle for everyone on a given calendar date,
+// independent of miss history (today's pick shouldn't change if you solve something and
+// re-check). A stable daily-rotation-by-date hash, same idea as Trivia's own daily mode.
+export function getDailyPuzzle(dateKey: string): Puzzle {
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  return PUZZLES[hash % PUZZLES.length];
 }

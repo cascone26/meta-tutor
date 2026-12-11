@@ -2,16 +2,29 @@ import { NextRequest, NextResponse } from "next/server";
 import { sessionEmail } from "@/lib/dev-auth";
 import { getSupabase } from "@/lib/supabase";
 import { rcaProgressAdapter } from "@/lib/rca/progress-adapter";
+import { chessProgressAdapter } from "@/lib/chess-progress-adapter";
+import { riemannProgressAdapter } from "@/lib/riemann-progress-adapter";
+import { guitarProgressAdapter } from "@/lib/guitar/progress-adapter";
 import { upsertSubjectSnapshot } from "@/lib/tutor-core/profile-aggregator";
+import type { SubjectProgressAdapter } from "@/lib/tutor-core/progress-interface";
 
-// This route is shared by every rca-{classId} subject (Jacob) AND "metaphysics"
-// (Cristian) — only sync into the learner profile for subjects that have adopted a
-// SubjectProgressAdapter (RCA, as of Phase 6). Cristian's Metaphysics has none yet, so
-// his writes here are completely unaffected — no adapter forced on him.
+// This route is shared by every rca-{classId} subject (Jacob), Chess, Riemann, Guitar
+// (Jacob) AND "metaphysics" (Cristian) — only sync into the learner profile for subjects
+// that have adopted a SubjectProgressAdapter. Cristian's Metaphysics has none yet, so his
+// writes here are completely unaffected — no adapter forced on him.
+function adapterFor(subject: string): SubjectProgressAdapter | null {
+  if (subject.startsWith("rca-")) return rcaProgressAdapter;
+  if (subject === "chess" || subject === "chess-puzzles") return chessProgressAdapter;
+  if (subject === "riemann") return riemannProgressAdapter;
+  if (subject === "guitar") return guitarProgressAdapter;
+  return null;
+}
+
 async function syncLearnerProfileIfAdopted(userEmail: string, subject: string): Promise<void> {
-  if (!subject.startsWith("rca-")) return;
+  const adapter = adapterFor(subject);
+  if (!adapter) return;
   try {
-    const snapshot = await rcaProgressAdapter.getSummaryForProfile(userEmail);
+    const snapshot = await adapter.getSummaryForProfile(userEmail);
     await upsertSubjectSnapshot(userEmail, snapshot);
   } catch (e) {
     console.error("Failed to sync learner profile:", e);

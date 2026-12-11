@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import ChessGame from "@/components/chess/ChessGame";
-import { getSubjectProgress } from "@/lib/subject-progress";
+import ChessTrend from "@/components/chess/ChessTrend";
+import { getSubjectProgress, type QuizResult } from "@/lib/subject-progress";
 import { usePrefs } from "@/lib/chess-prefs";
 
 const PHASES = ["opening", "middlegame", "endgame"];
@@ -13,15 +14,16 @@ const PHASE_LABEL: Record<string, string> = { opening: "Opening", middlegame: "M
 export default function ChessPage() {
   const [prefs] = usePrefs();
   const [weakAreas, setWeakAreas] = useState<{ terms: string[]; categories: string[] }>({ terms: [], categories: [] });
-  const [gamesAnalyzed, setGamesAnalyzed] = useState(0);
+  const [gameHistory, setGameHistory] = useState<QuizResult[]>([]);
   const [loadError, setLoadError] = useState(false);
+  const gamesAnalyzed = gameHistory.length;
 
   function loadProgress() {
     setLoadError(false);
     getSubjectProgress("chess")
       .then((p) => {
         setWeakAreas(p.weakAreas);
-        setGamesAnalyzed(p.history.length);
+        setGameHistory(p.history);
       })
       .catch(() => setLoadError(true));
   }
@@ -49,6 +51,7 @@ export default function ChessPage() {
 
       {prefs.showWeakAreas && (
         <div className="max-w-4xl mx-auto px-5 pb-10">
+          <ChessTrend history={gameHistory} />
           <div className="rounded-xl p-4" style={{ background: "#182620", border: "1px solid #24382c" }}>
             <h2 className="text-sm font-semibold mb-2">Recent weak areas (last 20 games)</h2>
             {loadError ? (

@@ -40,9 +40,20 @@ export type AmbientInsight = {
   computedAt: string; // ISO timestamp
 };
 
+// Real in-app time-on-page, from mt_subject_usage via useSubjectTime() — distinct from
+// AmbientInsight's OS-level native-app foreground tracking above. This is "which Meta
+// Tutor subject did you actually spend time in," not "which native app had focus."
+export type SubjectUsage = {
+  subjectId: string;
+  minutes7d: number;
+  visits7d: number;
+  lastUsedAt: string | null; // YYYY-MM-DD
+};
+
 export type LearnerProfile = {
   userEmail: string;
   subjects: SubjectSnapshot[];
+  usage: SubjectUsage[]; // sorted desc by minutes7d — "where your time actually goes"
   ambientInsight: AmbientInsight | null;
   updatedAt: string; // ISO timestamp of the most recently updated subject snapshot
 };

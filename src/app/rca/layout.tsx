@@ -12,10 +12,12 @@ import RcaChrome from "@/components/rca/RcaChrome";
 // only allowed from a Client Component — this (server) layout can't call it directly, so
 // RcaNotesLoader wraps that for us.
 import RcaNotes from "@/components/rca/RcaNotesLoader";
+import SubjectTimeTracker from "@/components/SubjectTimeTracker";
 
 export default function RcaLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <SubjectTimeTracker subjectId="rca" />
       <RcaChrome>{children}</RcaChrome>
       {/* Rendered OUTSIDE the dim-mode shell on purpose — that div applies a CSS
           filter when dim mode is on, and `filter` creates a new containing block
