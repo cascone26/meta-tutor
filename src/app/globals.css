@@ -105,7 +105,8 @@ body {
 .prose h2 { font-size: 1.125rem; }
 .prose h3 { font-size: 1rem; }
 .prose p { margin-bottom: 0.75em; line-height: 1.7; }
-.prose ul, .prose ol { margin-left: 1.25em; margin-bottom: 0.75em; }
+.prose ul { margin-left: 1.25em; margin-bottom: 0.75em; list-style: disc outside; }
+.prose ol { margin-left: 1.25em; margin-bottom: 0.75em; list-style: decimal outside; }
 .prose li { margin-bottom: 0.25em; line-height: 1.6; }
 .prose strong { color: var(--foreground); font-weight: 600; }
 .prose em { color: var(--accent); }
@@ -127,6 +128,10 @@ body {
 @keyframes fadeUpIn {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes typingDot {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
 }
 @keyframes floatSlow {
   0%, 100% { transform: translate(0, 0); }
