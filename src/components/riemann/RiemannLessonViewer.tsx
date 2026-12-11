@@ -2,28 +2,29 @@
 
 import { useState, useEffect } from "react";
 import { riemannContent } from "@/lib/riemann-content";
+import { getSavedLessonN, setSavedLessonN } from "@/lib/riemann-lesson-pointer";
 
-const PROGRESS_KEY = "riemann-lesson-progress";
 const NOTES_KEY_PREFIX = "riemann-notes-";
 export const EXPLAIN_DIFFERENTLY_EVENT = "riemann-explain-differently";
 
 // Self-paced, unlike RCA's LessonViewer — no weekly-teaching-schedule interpolation.
-// Picks up wherever Jacob last left off, persisted in localStorage.
-export default function RiemannLessonViewer({ onLessonChange }: { onLessonChange?: (n: number) => void }) {
+// Picks up wherever Jacob last left off, persisted in localStorage (startAt overrides
+// that on mount — RiemannDashboard uses it when he picks a specific lesson to jump to).
+export default function RiemannLessonViewer({ onLessonChange, startAt }: { onLessonChange?: (n: number) => void; startAt?: number }) {
   const total = riemannContent.lessons.length;
   const [n, setN] = useState(1);
   const [hydrated, setHydrated] = useState(false);
   const [notes, setNotes] = useState("");
 
   useEffect(() => {
-    const saved = Number(localStorage.getItem(PROGRESS_KEY));
-    if (saved >= 1 && saved <= total) setN(saved);
+    setN(startAt && startAt >= 1 && startAt <= total ? startAt : getSavedLessonN(total));
     setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total]);
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(PROGRESS_KEY, String(n));
+    setSavedLessonN(n);
     onLessonChange?.(n);
   }, [n, hydrated, onLessonChange]);
 
