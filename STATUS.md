@@ -1,5 +1,50 @@
 # Meta Tutor — Status
 
+## (Jacob) Praxis push audit + cross-device progress sync (2026-12-11)
+Jacob: "check all praxis pushes and make sure they were added and actually pushed...
+difficulties and tracking and everything." Audited every Praxis commit against
+`origin/main` directly (`git merge-base --is-ancestor`), not just commit messages.
+
+**Confirmed safe**: all 8 real Praxis commits (Add Praxis 7001, hub-shell lane, nav +
+registration info, content audit + Bridge Assessment, difficulty tagging, difficulty
+re-rate, mastery-tracking bug fix, confirmed-appointment surfacing) are pushed AND merged
+to main. Difficulty tags are live on every question; the mastery-tracking fix is in.
+
+**Found one real gap**: `wip/jacob-2026-10-06-todaycompact-praxis-streaks`, pushed to
+GitHub on 10/6, never merged — 163 commits stale. Contained a Praxis server-sync route
+(`/api/praxis-progress` → Supabase) bundled with unrelated TodayCompact hub view,
+RCA/Latin-Lab streak wiring, and a 6-document teacher-prep research pack
+(`research/tony-k12/`). Its own commit message: "Praxis sync route untested live." None
+of it — not the sync route, not TodayCompact, not the research docs — ever landed on
+main in any form. Confirmed ~7 other `jacob/praxis-*` branches on GitHub are already
+merged, just not deleted (normal clutter, not data loss).
+
+**Net effect that was real before this fix**: Praxis progress tracking worked, but
+localStorage-only — per-device, not synced, invisible to `/learner-profile`.
+
+**Fix** (PR #71): rebuilt Praxis's sync fresh against the current adapter pattern instead
+of reviving the stale branch — `praxis/page.tsx` now calls `saveResult`/`logWrongAnswer`
+at session end (additive; the existing localStorage Leitner-box mastery system,
+`PraxisProgress`, is untouched), new `praxisProgressAdapter` wired into
+`/api/subject-progress`'s router, plus the `SubjectTimeTracker` hook so Praxis is
+consistent with the other 8 subjects from the 12/10 session below.
+
+**Verification**: real end-to-end test (`scripts/mt-praxis-sync-verify.mjs`) — played an
+actual 15-question practice session through the real UI (dev-preview bypass), confirmed
+via `/api/learner-profile` that the write landed with correct sampleSize/accuracy/
+weakAreas (subtest+difficulty tags). This hit real production data on Jacob's own
+account (the Supabase outage from 12/10 had resolved by this point — confirmed directly
+before testing), so the one synthetic test session's rows were deleted from
+`mt_quiz_history`/`mt_wrong_answers`/`mt_learner_profile` immediately afterward —
+confirmed gone via a fresh `/api/learner-profile` read, not assumed. `tsc`/`build` clean.
+The 10/6 WIP branch itself was left alone (untouched, not deleted) — its non-Praxis
+content (TodayCompact, streak wiring, research docs) is still sitting there unclaimed if
+ever wanted later.
+
+**Also note**: while verifying this, caught unrelated concurrent activity in
+`~/projects/LessonDraft` (jest run, vercel logs pull, ngrok tunnel, traffic-burst
+monitor) — left it completely alone, not mine to touch.
+
 ## (Jacob) Cross-subject usage tracking, Chess engagement, Riemann dashboard (2026-12-10)
 Jacob asked what Meta Tutor has and what could be built out further. Follow-up: leave
 Praxis alone, Chess is "kinda meh," wants a tracking system for what he actually uses/
