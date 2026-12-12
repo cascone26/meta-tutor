@@ -1,5 +1,36 @@
 # Meta Tutor — Status
 
+## (Jacob) Deployed the 12/10-12/11 work live — eighteenth manual `wrangler deploy` (2026-12-11)
+Jacob, looking at the real site: "so its supposed to look like this? nothing else?" — the Difficulty
+filter (merged 12/9) and all of this session's cross-subject tracking/Chess/Riemann/Praxis work were
+missing from `tutor.lessondraft.com/praxis`. Root cause: **merging to `main` was never the thing that
+ships this app** — it moved to a manual `opennextjs-cloudflare build` → `wrangler deploy` flow at some
+point (17 prior entries in this file), and nobody had run it since the 12/5 entry below. Six days and
+every commit since (including 12/9's difficulty tagging and this whole session) was sitting on `main`,
+CI-green, completely invisible on the live site.
+
+**Wasted real time on a wrong trail first**: `CLAUDE.md`'s own "Git workflow" section still described
+Vercel (`meta-tutor.vercel.app`/`meta-tutor-six.vercel.app`, auto-deploy on merge) as the live host —
+stale, left over from before the Cloudflare migration. Chased two different Vercel accounts
+(`scones-team` and `cascone26s-projects`) before `vercel inspect tutor.lessondraft.com` came back
+"can't find the deployment" under BOTH, which is what finally forced re-reading this file's own prior
+entries and noticing the `wrangler deploy`/`.open-next` pattern that had been sitting there the whole
+time. **Fixed `CLAUDE.md`** to describe the real flow so this doesn't repeat.
+
+**Deploy**: isolated worktree off current `main` (commit `245ff25`) → copied `.env.local` in (fresh
+worktrees don't have it) → `npm install` → `opennextjs-cloudflare build` → `wrangler deploy --dry-run`
+→ real `wrangler deploy` to `meta-tutor-workers`.
+
+**Verification, byte-exact, not just exit-code**: grepped the fresh build for 4 distinctive strings
+from this session's own work — confirmed each one's chunk **404'd on production before deploying**
+(proving it was genuinely new) and **200'd with the exact right text after**:
+- `"Where your time actually goes"` (TimeSpent.tsx, learner-profile) → chunk `3as5va-8e13sy.js`
+- `"Puzzle of the Day"` + `"Accuracy trend"` (Chess) → chunk `0c25zoe68-uo7.js`
+- `"Continue — Lesson"` + `"All lessons"` (Riemann dashboard) → chunk `1dn6_7d7dae-o.js`
+
+Also confirmed the new build's own `BUILD_ID` resolves live post-deploy. Worktree removed after.
+Praxis's difficulty filter + everything from the 12/10 and 12/11 sessions below is now actually live.
+
 ## (Jacob) Praxis push audit + cross-device progress sync (2026-12-11)
 Jacob: "check all praxis pushes and make sure they were added and actually pushed...
 difficulties and tracking and everything." Audited every Praxis commit against

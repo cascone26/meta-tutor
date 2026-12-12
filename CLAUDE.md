@@ -41,22 +41,40 @@ touch `access.ts` if you're deliberately changing who can reach what, and say so
    be merged** — this is a required status check, enforced for everyone including admins' own PRs.
 4. Merge it. The PR requirement is a safety rail (audit trail, no force-push, CI gate), not a
    human-approval gate — you don't need to wait on the other person to merge your own PR, especially
-   for work inside your own lane. Merging to `main` is what ships to production.
+   for work inside your own lane.
 
-Never force-push or delete `main`. Local `npm run dev` works fine for anything that doesn't need live
-secrets (plain pages/UI). For auth-gated features (AI chat, DB reads, anything behind login), test
-against production: **both `https://meta-tutor.vercel.app` and `https://meta-tutor-six.vercel.app`**
-work — they're two Domains on the same `cascone26s-projects/meta-tutor` Vercel project (the one with
-Git connected and real Preview/Production secrets wired up), so either one always serves whatever
-most recently built successfully on `main`. Don't use a one-off PR preview URL for this — per-PR
-preview URLs get a random hostname each time and Google OAuth won't recognize an unregistered
-redirect URI.
+**Merging to `main` does NOT ship to production — deploy is a separate, manual step.** This repo
+migrated off Vercel to **Cloudflare Workers** (via OpenNext) at some point, but the parts of this file
+below this note describing Vercel as the live host were never updated — found stale 2026-12-11 after
+a long, wasted detour chasing two different Vercel accounts/projects (neither of which actually serves
+production) before realizing the real deploy mechanism had moved. Don't repeat that: check here first.
 
-(2026-10-12 fix, after this exact mix-up recurred multiple times: `meta-tutor.vercel.app` used to be
-parked as a stale alias on a disconnected old project under a different Vercel account — freed from
-there and re-registered as a real Domain on the correct project, confirmed the Google OAuth redirect
-URI for it is still allow-listed. It now auto-follows production exactly like `-six` does; no more
-reason to treat it as broken or to prefer one over the other.)
+- **Real production**: Cloudflare Worker `meta-tutor-workers`, serving `tutor.lessondraft.com` (and
+  whatever other domains are attached in the Cloudflare dashboard) — NOT `meta-tutor.vercel.app` /
+  `meta-tutor-six.vercel.app` (those Vercel domains/projects are stale leftovers from before the
+  migration; `vercel inspect` confirms neither resolves `tutor.lessondraft.com` at all, under either
+  of Jacob's two Vercel accounts).
+- **Deploy flow** (do this after every merge you want live — it does not happen automatically),
+  proven across 17+ manual deploys per `STATUS.md`:
+  1. `EnterWorktree` (or `git worktree add`) from current `main` — keeps the build isolated from
+     whatever's checked out in your main working copy.
+  2. Copy `.env.local` into the worktree (`npm run build`/the OpenNext build needs it; a fresh
+     worktree won't have it since it's gitignored).
+  3. `npm install`
+  4. `npx opennextjs-cloudflare build`
+  5. `npx wrangler deploy --dry-run` — sanity check before the real thing.
+  6. `npx wrangler deploy` — real deploy. Wrangler auth already lives in this Mac's
+     `~/Library/Preferences/.wrangler/config/default.toml` (account `cobo.cascone@gmail.com`), no
+     login needed.
+  7. **Verify, don't assume**: grep the freshly-built `.open-next/assets/_next/static/chunks/` for a
+     distinctive string from your change, confirm that exact chunk 404s on production *before*
+     deploying and 200s with the right content *after* — byte-exact proof the new code is actually
+     live, not just that the deploy command exited 0.
+  8. `ExitWorktree` (remove) when done.
+
+Local `npm run dev` works fine for anything that doesn't need live secrets (plain pages/UI). For
+auth-gated features (AI chat, DB reads, anything behind login) in local dev, use the `x-dev-preview: 1`
+header bypass (see `src/lib/dev-auth.ts`) rather than real OAuth — gated to non-production so it's safe.
 
 **If the live site looks stale after a merge**, don't assume the code is wrong before checking the
 deploy itself: `vercel ls` (scope `cascone26s-projects`) and look at the newest Production entry's
