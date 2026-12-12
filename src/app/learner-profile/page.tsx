@@ -39,7 +39,7 @@ export default function LearnerProfilePage() {
       <h1 className="text-2xl font-bold mb-1" style={{ color: "#e8e6f0" }}>Learning Profile</h1>
       <p className="text-sm mb-5" style={{ color: "#8087a0" }}>
         One place, everything you're working on — accuracy/weak-areas from RCA, Latin Lab, Chess, Riemann,
-        Guitar, and Trivia; real time-spent from every subject, including Veritas and Devotions.
+        Guitar, Trivia, and Praxis; real time-spent from every subject, including Veritas and Devotions.
       </p>
 
       {error && (

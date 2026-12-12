@@ -24,6 +24,7 @@ import {
   recordAnswer,
   subtestReadiness,
 } from "@/lib/praxis";
+import { saveResult, logWrongAnswer } from "@/lib/subject-progress";
 
 type Phase = "hub" | "playing" | "results";
 type Scope = PraxisSubtest | "all";
@@ -58,6 +59,7 @@ export default function PraxisPage() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [log, setLog] = useState<AnswerLog[]>([]);
   const [remaining, setRemaining] = useState<number>(0);
+  const [sessionMeta, setSessionMeta] = useState<{ scope: Scope; mode: "practice" | "review" } | null>(null);
 
   const counts = useMemo(() => getSubtestCounts(), []);
   const days = daysUntil(PRAXIS_DEADLINE);
@@ -99,6 +101,7 @@ export default function PraxisPage() {
       setChosen(null);
       setLog([]);
       setRemaining(timer);
+      setSessionMeta({ scope, mode });
       setPhase("playing");
     },
     [progress, quizSize, timer, difficulty]
@@ -117,6 +120,15 @@ export default function PraxisPage() {
         saveProgress(next);
         return next;
       });
+      if (!correct) {
+        logWrongAnswer(
+          "praxis",
+          current.question.slice(0, 80),
+          current.options[current.answer],
+          current.subtest,
+          current.difficulty
+        ).catch((e) => console.error("logWrongAnswer failed:", e));
+      }
     },
     [chosen, current]
   );
@@ -129,13 +141,28 @@ export default function PraxisPage() {
         saveProgress(finished);
         return finished;
       });
+      const score = log.filter((l) => l.correct).length;
+      const total = log.length;
+      const wrong = log.filter((l) => !l.correct);
+      saveResult("praxis", {
+        mode: sessionMeta ? `${sessionMeta.mode}:${sessionMeta.scope}` : "practice",
+        date: new Date().toLocaleDateString(),
+        timestamp: Date.now(),
+        score,
+        total,
+        percentage: total ? Math.round((score / total) * 100) : 0,
+        weakTerms: wrong.map((l) => l.q.question.slice(0, 80)),
+        // Blends subtest AND difficulty in one list (same pattern as Chess's
+        // phase+severity tags) — "where" and "how hard" the misses were.
+        weakCategories: Array.from(new Set(wrong.flatMap((l) => [l.q.subtest, l.q.difficulty]))),
+      }).catch((e) => console.error("saveResult failed:", e));
       setPhase("results");
     } else {
       setIdx((i) => i + 1);
       setChosen(null);
       setRemaining(timer);
     }
-  }, [chosen, idx, questions.length, timer]);
+  }, [chosen, idx, questions.length, timer, log, sessionMeta]);
 
   // per-question countdown timer
   useEffect(() => {
