@@ -36,11 +36,12 @@ const THEME_KEY = "hub-theme";
 
 // Sections with exactly one live item today render as a single full-width "hero"
 // card (bigger, gradient-tinted) instead of squeezing into the 2-col grid the
-// multi-item sections use — gives Teaching/Priority the visual weight a
-// job-deadline and a licensure deadline deserve, same treatment the old
-// "Umbrella" cards had before that label got dropped (2026-12-05: "the umbrella
-// term is honestly a little confusing bc it doesnt rly mean anything").
-const HERO_SECTIONS = new Set<SubjectSection>(["teaching", "priority"]);
+// multi-item sections use — gives Teaching the visual weight a job deserve,
+// same treatment the old "Umbrella" cards had before that label got dropped
+// (2026-12-05: "the umbrella term is honestly a little confusing bc it doesnt
+// rly mean anything"). The "Priority" hero section (Praxis) was retired
+// 2026-12-15 once the exam was passed.
+const HERO_SECTIONS = new Set<SubjectSection>(["teaching"]);
 
 export default function HubContent({ firstName }: { firstName: string | null }) {
   const [theme, setTheme] = useState<ThemeId>("dark");

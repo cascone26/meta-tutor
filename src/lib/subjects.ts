@@ -1,4 +1,4 @@
-export type SubjectSection = "teaching" | "priority" | "faith" | "enrichment";
+export type SubjectSection = "teaching" | "faith" | "enrichment";
 
 export type Subject = {
   id: string;
@@ -20,15 +20,16 @@ export type Subject = {
 // "doesn't rly mean anything" — dropped that distinction entirely and folded
 // Regina Caeli/Veritas/Trivia into real theme-based sections instead of a
 // structural "owns multiple sub-pages" one no one but the codebase cared about.
-// Teaching leads (it's his actual job); Priority is deadline-driven (Praxis/Feb 1
-// 2027); Faith and Enrichment are stable, lower-pressure categories.
+// Teaching leads (it's his actual job); Faith and Enrichment are stable,
+// lower-pressure categories. The "Priority" section (Praxis/Feb 1 2027 exam
+// prep) was retired 2026-12-15 once Praxis was passed — Praxis folded into
+// Enrichment alongside the other personal subjects.
 export const SECTION_META: Record<SubjectSection, { label: string }> = {
   teaching: { label: "Teaching" },
-  priority: { label: "Priority" },
   faith: { label: "Faith" },
   enrichment: { label: "Enrichment" },
 };
-export const SECTION_ORDER: SubjectSection[] = ["teaching", "priority", "faith", "enrichment"];
+export const SECTION_ORDER: SubjectSection[] = ["teaching", "faith", "enrichment"];
 
 export const subjects: Subject[] = [
   {
@@ -43,15 +44,18 @@ export const subjects: Subject[] = [
     section: "teaching",
   },
   {
+    // Archived from the hub 2026-12-15 — Praxis passed all 4 subtests, exam prep
+    // is done. Route + data stay live (not deleted), just no longer surfaced.
     id: "praxis",
     name: "Praxis",
-    tagline: "GCU licensure exam prep — PRIORITY #1, Feb 1 2027 deadline. Practice banks + real ETS registration info",
+    tagline: "GCU licensure exam prep — passed all 4 subtests 12/15/26. Practice banks + real ETS registration info",
     href: "/praxis",
     accent: "#c85050",
     accentDark: "#e07a7a",
     bg: "#1a1010",
     status: "live",
-    section: "priority",
+    section: "enrichment",
+    hiddenFromHub: true,
   },
   {
     id: "veritas",
