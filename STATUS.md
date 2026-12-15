@@ -1,5 +1,27 @@
 # Meta Tutor — Status
 
+## (Jacob) Archived Praxis from the hub, retired the Priority section (2026-12-15)
+Jacob passed all 4 Praxis subtests on the first attempt (unofficial scores: Reading 163, Math/Social
+Studies/Science all 190+) and said to archive the Praxis infra — "it was good infrastructure but done
+now." Did NOT delete anything: `/praxis` route, question bank, mastery tracking all stay in the repo
+untouched. Set `hiddenFromHub: true` on the `praxis` entry in `src/lib/subjects.ts` (same pattern
+already used for `/metaphysics`), moved its `section` out of `"priority"` into `"enrichment"` (doesn't
+matter which, since it's hidden), and retired the now-empty `"priority"` `SubjectSection` + its
+`HERO_SECTIONS` entry in `HubContent.tsx` entirely — it only ever existed for Praxis's Feb 1 2027
+deadline.
+
+PR #72, merged `--admin` after CI (`build` check) passed. Verified before deploying: real local Viewer
+screenshot (`scripts/mt-shot.mjs /hub`) confirmed the Priority section and Praxis card are both gone
+from the hub with no layout gap, own eyes via the `~/estate/data/renders/` hook exception. Deployed via
+the standard worktree → `opennextjs-cloudflare build` → `wrangler deploy` flow; byte-exact proof: the
+chunk containing the new tagline (`"passed all 4 subtests 12/15/26"`) 404'd on production before
+deploying and 200'd with the exact text after. A post-deploy screenshot attempt against the live
+`/hub` URL landed on Cris's `/metaphysics` onboarding modal instead — expected, not a bug: the
+`x-dev-preview` auth bypass used for local/dev screenshots is gated to non-production (per this file's
+"Verification" section in `CLAUDE.md`), so an unauthenticated hit on production `/hub` falls through
+to the public page. Local-dev screenshot + production byte-exact chunk check together are the
+established verification bar for this deploy flow (same as the 12/11 entry below).
+
 ## (Jacob) Deployed the 12/10-12/11 work live — eighteenth manual `wrangler deploy` (2026-12-11)
 Jacob, looking at the real site: "so its supposed to look like this? nothing else?" — the Difficulty
 filter (merged 12/9) and all of this session's cross-subject tracking/Chess/Riemann/Praxis work were
