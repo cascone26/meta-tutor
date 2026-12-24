@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getDailyStatus } from "@/lib/trivia-daily-status";
 
 interface PackStats {
   answered: number;
   correct: number;
 }
+
+// One storageKey per pack's Daily 5 (see each pack's daily/page.tsx) — the
+// Wizarding World pillar fans out to 5 sub-pack challenges, so its "done
+// today" status is a count across all five, not a single key.
+const GENERAL_DAILY_KEY = "mt_trivia_daily";
+const WIZARDING_DAILY_KEYS = ["mt_trivia_daily_hp", "mt_trivia_daily_fb", "mt_trivia_daily_cc", "mt_trivia_daily_bts", "mt_trivia_daily_jkr"];
 
 const PACKS = [
   {
@@ -42,8 +49,13 @@ export default function TriviaUmbrellaPage() {
     byCategory: {},
   });
   const [mounted, setMounted] = useState(false);
+  const [dailyStatus, setDailyStatus] = useState({ generalDone: false, wizardingDoneCount: 0 });
 
   useEffect(() => {
+    setDailyStatus({
+      generalDone: getDailyStatus(GENERAL_DAILY_KEY).completed,
+      wizardingDoneCount: WIZARDING_DAILY_KEYS.filter((k) => getDailyStatus(k).completed).length,
+    });
     const load = async () => {
       try {
         const res = await fetch("/api/trivia-progress");
@@ -98,6 +110,34 @@ export default function TriviaUmbrellaPage() {
             🔗 The Harry Potter pillar below is also the public link you can send people — no login needed →
           </Link>
         </div>
+
+        {mounted && (
+          <div className="mb-6">
+            <h2 className="text-xs font-semibold mb-2 uppercase tracking-widest text-fuchsia-200/50">
+              🎯 Today&apos;s Challenge
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/trivia/daily"
+                className="rounded-2xl p-4 transition-all hover:-translate-y-0.5 bg-white/[0.04] backdrop-blur-xl border border-fuchsia-500/20"
+              >
+                <p className="text-sm font-semibold text-fuchsia-100">General Daily 5</p>
+                <p className="text-xs mt-1 text-fuchsia-200/60">
+                  {dailyStatus.generalDone ? "✓ Done for today" : "Not played yet →"}
+                </p>
+              </Link>
+              <Link
+                href="/trivia/wizarding-world"
+                className="rounded-2xl p-4 transition-all hover:-translate-y-0.5 bg-white/[0.04] backdrop-blur-xl border border-amber-400/20"
+              >
+                <p className="text-sm font-semibold text-amber-100">Wizarding World Daily 5s</p>
+                <p className="text-xs mt-1 text-amber-200/60">
+                  {dailyStatus.wizardingDoneCount}/{WIZARDING_DAILY_KEYS.length} packs done today
+                </p>
+              </Link>
+            </div>
+          </div>
+        )}
 
         {mounted && (
           <div className="grid grid-cols-3 gap-3 mb-8">
