@@ -243,6 +243,15 @@ body {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
 }
+/* Membrane finding (2026-12-25, kahoot.com): a quick scale-pop on the correct
+   answer at the moment of reveal reads as a reward beat — paired with the
+   deliberate pause before reveal (QuizRunner's `revealed` delay), this is the
+   "anticipation, then payoff" rhythm Kahoot's answer-reveal moment runs on. */
+@keyframes correctPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
