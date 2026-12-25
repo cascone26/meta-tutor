@@ -29,9 +29,18 @@ export default function CurriculumTree() {
 
       {MODULES.map((mod) => {
         const lessons = lessonsByModule(mod.id);
+        const moduleComplete = lessons.length > 0 && lessons.every((l) => completed.has(l.id));
         return (
           <div key={mod.id} className="mb-8">
-            <h2 className="text-sm font-semibold mb-0.5" style={{ color: "var(--g-text)" }}>{mod.title}</h2>
+            <div className="flex items-center gap-2 mb-0.5">
+              <h2 className="text-sm font-semibold" style={{ color: "var(--g-text)" }}>{mod.title}</h2>
+              <span
+                className="text-[10px] font-semibold uppercase tracking-wider rounded-full px-2 py-0.5"
+                style={{ background: `${mod.beltColor}33`, color: mod.beltColor, border: `1px solid ${mod.beltColor}66` }}
+              >
+                {mod.belt}
+              </span>
+            </div>
             <p className="text-xs mb-3" style={{ color: "var(--g-muted)" }}>{mod.description}</p>
 
             <div>
@@ -84,6 +93,26 @@ export default function CurriculumTree() {
                   </div>
                 );
               })}
+            </div>
+
+            <div
+              className="mt-2 rounded-xl px-3.5 py-3 text-xs"
+              style={{
+                background: moduleComplete ? `${mod.beltColor}1a` : "var(--g-surface)",
+                border: `1px solid ${moduleComplete ? mod.beltColor : "var(--g-border)"}`,
+              }}
+            >
+              <p className="font-semibold mb-1.5" style={{ color: moduleComplete ? mod.beltColor : "var(--g-muted)" }}>
+                {moduleComplete ? `${mod.belt} earned — you should be able to:` : "Before moving on, you should be able to:"}
+              </p>
+              <ul className="space-y-1" style={{ color: "var(--g-muted)" }}>
+                {mod.exitCriteria.map((c) => (
+                  <li key={c} className="flex items-start gap-1.5">
+                    <span style={{ color: moduleComplete ? mod.beltColor : "var(--g-border)" }}>{moduleComplete ? "✓" : "–"}</span>
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         );

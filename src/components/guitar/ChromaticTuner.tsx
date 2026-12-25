@@ -5,6 +5,7 @@ import { useGuitarAudio } from "./useGuitarAudio";
 import { detectPitchYin, rms, MIN_GUITAR_HZ, MAX_GUITAR_HZ, SILENCE_RMS } from "@/lib/guitar/pitch-detection";
 import { describeFrequency, closestString } from "@/lib/guitar/notes";
 import { createPitchStabilizer } from "@/lib/guitar/pitch-stabilizer";
+import { playTunerLockChime } from "@/lib/guitar/reference-tone";
 import TunerGauge from "./TunerGauge";
 
 type Reading = { freq: number; cents: number; noteName: string; octave: number; stringName: string } | null;
@@ -17,6 +18,7 @@ export default function ChromaticTuner() {
   const [reading, setReading] = useState<Reading>(null);
   const rafRef = useRef<number | null>(null);
   const stabilizerRef = useRef(createPitchStabilizer());
+  const wasInTuneRef = useRef(false);
 
   useEffect(() => {
     if (audio.status !== "listening") {
@@ -34,8 +36,12 @@ export default function ChromaticTuner() {
           const info = describeFrequency(stabilized);
           const str = closestString(stabilized);
           setReading({ freq: stabilized, cents: info.cents, noteName: info.name, octave: info.octave, stringName: str.name });
+          const nowInTune = Math.abs(info.cents) <= 5;
+          if (nowInTune && !wasInTuneRef.current) playTunerLockChime();
+          wasInTuneRef.current = nowInTune;
         } else {
           setReading(null);
+          wasInTuneRef.current = false;
         }
       }
       rafRef.current = requestAnimationFrame(loop);
