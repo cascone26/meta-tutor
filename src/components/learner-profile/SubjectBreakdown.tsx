@@ -41,7 +41,7 @@ export default function SubjectBreakdown({ profile }: { profile: LearnerProfile 
                   </span>
                 )}
               </div>
-              <span style={{ color: "#e8e6f0" }}>{s.accuracy !== null ? `${Math.round(s.accuracy * 100)}%` : "—"}</span>
+              <span className="tabular-nums" style={{ color: "#e8e6f0" }}>{s.accuracy !== null ? `${Math.round(s.accuracy * 100)}%` : "—"}</span>
             </div>
           ))}
         </div>

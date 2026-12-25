@@ -65,7 +65,7 @@ export default function ProgressTrend() {
                   style={{ width: `${avgPct}%`, background: avgPct >= 75 ? "#6b8e5a" : avgPct >= 50 ? "#c9843a" : "#a04a4a" }}
                 />
               </div>
-              <span className="text-sm font-semibold" style={{ color: "#33402c" }}>{avgPct}%</span>
+              <span className="text-sm font-semibold tabular-nums" style={{ color: "#33402c" }}>{avgPct}%</span>
             </div>
 
             {last && (

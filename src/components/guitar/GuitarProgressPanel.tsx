@@ -128,7 +128,7 @@ export default function GuitarProgressPanel() {
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="g-card p-3 text-center">
-      <div className="text-xl font-bold" style={{ color: "var(--g-accent)" }}>{value}</div>
+      <div className="text-xl font-bold tabular-nums" style={{ color: "var(--g-accent)" }}>{value}</div>
       <div className="text-[11px]" style={{ color: "var(--g-text)" }}>{label}</div>
       <div className="text-[10px]" style={{ color: "var(--g-muted)" }}>{sub}</div>
     </div>

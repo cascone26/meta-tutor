@@ -19,7 +19,7 @@ export default function ProfileStats({ profile }: { profile: LearnerProfile }) {
     <div className="grid grid-cols-3 gap-3 mb-5">
       {stats.map((s) => (
         <div key={s.label} className="rounded-xl p-4 text-center" style={{ background: "#1a1d2b", border: "1px solid #2a2d3d" }}>
-          <p className="text-xl font-bold" style={{ color: "#e8e6f0" }}>{s.value}</p>
+          <p className="text-xl font-bold tabular-nums" style={{ color: "#e8e6f0" }}>{s.value}</p>
           <p className="text-xs mt-1" style={{ color: "#8087a0" }}>{s.label}</p>
         </div>
       ))}

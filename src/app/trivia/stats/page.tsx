@@ -160,7 +160,7 @@ export default function TriviaStatsPage() {
             { value: progress.level, label: "Level", color: "" },
           ].map((stat, i) => (
             <div key={i} className={`rounded-2xl p-4 text-center ${p.cardBg} ${p.cardBorder}`}>
-              <p className={`text-2xl font-bold ${stat.color ? "" : p.heading}`} style={stat.color ? { color: stat.color } : undefined}>
+              <p className={`text-2xl font-bold tabular-nums ${stat.color ? "" : p.heading}`} style={stat.color ? { color: stat.color } : undefined}>
                 {stat.value}
               </p>
               <p className={`text-xs mt-1 ${p.mutedText}`}>{stat.label}</p>
