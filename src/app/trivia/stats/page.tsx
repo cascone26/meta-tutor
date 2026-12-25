@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { TriviaUserProgress, TriviaCategory } from "@/lib/trivia-types";
 import { TRIVIA_CATEGORIES, ALL_TRIVIA_CATEGORIES } from "@/lib/trivia-categories";
+import { rankForAnswered, nextRankThreshold } from "@/lib/trivia-ranks";
 import { generalPalette as p } from "@/components/trivia/palettes";
 
 export default function TriviaStatsPage() {
@@ -209,34 +210,49 @@ export default function TriviaStatsPage() {
         <div className={`rounded-2xl p-4 ${p.cardBg} ${p.cardBorder}`}>
           <span className={`text-xs uppercase tracking-widest ${p.mutedText}`}>Categories</span>
           <div className="space-y-3 mt-4">
-            {categoryData.map((cat) => (
-              <div key={cat.key}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm">
-                    {cat.icon} {cat.label}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    {cat.accuracy !== null ? (
-                      <span className="text-xs font-mono" style={{ color: getBarColor(cat.accuracy) }}>
-                        {cat.accuracy}%
-                      </span>
-                    ) : (
-                      <span className={`text-xs ${p.mutedText}`}>—</span>
-                    )}
+            {categoryData.map((cat) => {
+              const rank = rankForAnswered(cat.answered || 0);
+              const nextAt = nextRankThreshold(cat.answered || 0);
+              return (
+                <div key={cat.key}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-sm flex items-center gap-1.5">
+                      {cat.icon} {cat.label}
+                      {rank && (
+                        <span
+                          className="text-[10px] font-semibold uppercase tracking-wider rounded-full px-1.5 py-0.5"
+                          style={{ background: `${rank.color}33`, color: rank.color }}
+                        >
+                          {rank.title}
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {cat.accuracy !== null ? (
+                        <span className="text-xs font-mono" style={{ color: getBarColor(cat.accuracy) }}>
+                          {cat.accuracy}%
+                        </span>
+                      ) : (
+                        <span className={`text-xs ${p.mutedText}`}>—</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="w-full bg-black/30 rounded-full h-2 overflow-hidden">
+                    <div
+                      className="h-full transition-all"
+                      style={{
+                        width: `${((cat.answered || 0) / Math.max(...categoryData.map(c => c.answered || 0), 1)) * 100}%`,
+                        background: getBarColor(cat.accuracy),
+                      }}
+                    />
+                  </div>
+                  <div className={`text-xs mt-1 ${p.mutedText}`}>
+                    {cat.answered || 0} answered
+                    {nextAt !== null && ` · ${nextAt - (cat.answered || 0)} more to next rank`}
                   </div>
                 </div>
-                <div className="w-full bg-black/30 rounded-full h-2 overflow-hidden">
-                  <div
-                    className="h-full transition-all"
-                    style={{
-                      width: `${((cat.answered || 0) / Math.max(...categoryData.map(c => c.answered || 0), 1)) * 100}%`,
-                      background: getBarColor(cat.accuracy),
-                    }}
-                  />
-                </div>
-                <div className={`text-xs mt-1 ${p.mutedText}`}>{cat.answered || 0} answered</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
