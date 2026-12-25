@@ -4,6 +4,8 @@ import { useState } from "react";
 import { DEVOTIONS, DevotionCategory, getMysteryForWeekday } from "@/lib/devotions-content/chaplets";
 import { StarFilledIcon, StarOutlineIcon } from "@/components/devotions/DevotionsIcons";
 import { isFavoriteChaplet, toggleFavoriteChaplet } from "@/lib/devotions/favorites";
+import { recordActivityToday } from "@/lib/devotions/streak";
+import { CheckCircleIcon } from "@/components/devotions/DevotionsIcons";
 
 const CATEGORY_LABELS: Record<DevotionCategory, string> = {
   chaplet: "Chaplets",
@@ -23,6 +25,16 @@ export default function ChapletsPage() {
   const [filter, setFilter] = useState<DevotionCategory | "all">("all");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [, forceRefresh] = useState(0);
+  const [prayedToday, setPrayedToday] = useState<Set<string>>(new Set());
+
+  // Membrane finding (2026-12-25, insighttimer.com): the daily streak should
+  // reflect ANY real devotion, not just novena day-marking — chaplets/litanies
+  // had no completion signal at all before this, so the streak silently never
+  // moved for anyone whose daily prayer is a chaplet rather than a novena.
+  function handlePrayed(id: string) {
+    recordActivityToday();
+    setPrayedToday((prev) => new Set(prev).add(id));
+  }
 
   const today = new Date();
   const mystery = getMysteryForWeekday(today.getDay());
@@ -106,6 +118,18 @@ export default function ChapletsPage() {
                       </p>
                     </div>
                   ))}
+                  <button
+                    onClick={() => handlePrayed(d.id)}
+                    disabled={prayedToday.has(d.id)}
+                    className="flex items-center gap-1.5 text-sm font-medium rounded-lg px-3 py-2"
+                    style={{
+                      background: prayedToday.has(d.id) ? "var(--d-success-wash)" : "var(--d-accent-wash)",
+                      color: prayedToday.has(d.id) ? "var(--d-success)" : "var(--d-accent)",
+                    }}
+                  >
+                    <CheckCircleIcon size={16} />
+                    {prayedToday.has(d.id) ? "Logged for today" : "I prayed this"}
+                  </button>
                 </div>
               )}
             </div>
