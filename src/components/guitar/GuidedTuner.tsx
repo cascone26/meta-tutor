@@ -5,7 +5,7 @@ import { useGuitarAudio } from "./useGuitarAudio";
 import { detectPitchYin, rms, MIN_GUITAR_HZ, MAX_GUITAR_HZ, SILENCE_RMS } from "@/lib/guitar/pitch-detection";
 import { createPitchStabilizer } from "@/lib/guitar/pitch-stabilizer";
 import { STANDARD_TUNING, centsFromTarget, closestString, midiToFrequency } from "@/lib/guitar/notes";
-import { playReferenceTone } from "@/lib/guitar/reference-tone";
+import { playReferenceTone, playTunerLockChime } from "@/lib/guitar/reference-tone";
 import TunerGauge from "./TunerGauge";
 import StringDiagram from "./StringDiagram";
 import { CheckIcon, SpeakerIcon } from "./GuitarIcons";
@@ -83,6 +83,7 @@ export default function GuidedTuner({ onAllDone }: { onAllDone?: () => void }) {
               holdMsRef.current += dt;
               if (holdMsRef.current >= HOLD_MS_TO_CONFIRM) {
                 advanceLockRef.current = true;
+                playTunerLockChime();
                 const confirmedIdx = stepRef.current;
                 setConfirmed((c) => {
                   const next = [...c];

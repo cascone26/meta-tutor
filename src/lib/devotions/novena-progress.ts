@@ -1,6 +1,8 @@
 // Active novena tracking — start date and completed days for in-progress novenas.
 // Own lane for the Devotions subject — not shared with Veritas's stars.ts/highlights.ts.
 
+import { recordActivityToday } from "./streak";
+
 export interface ActiveNovena {
   novenaId: string;
   startDate: string; // YYYY-MM-DD, the date day 1 was started/marked
@@ -73,6 +75,7 @@ export function markDayComplete(novenaId: string, day: number) {
     entry.completedDays.sort((a, b) => a - b);
   }
   saveActiveNovenas(list);
+  recordActivityToday();
 }
 
 export function unmarkDay(novenaId: string, day: number) {

@@ -15,6 +15,16 @@ interface DailyData {
   questionIds: string[];
   completed: boolean;
   correct: number;
+  results?: boolean[]; // per-question right/wrong, in order — for the shareable grid
+}
+
+// Membrane finding (2026-12-25, nytimes.com Mini/Connections): a copy-paste-safe
+// colored-square result (no spoilers, just the pattern) is a proven organic-share
+// mechanic for daily puzzles. Built from the real per-question results already
+// tracked this session — nothing simulated.
+function buildShareText(title: string, results: boolean[], correct: number): string {
+  const squares = results.map((r) => (r ? "🟩" : "⬜")).join("");
+  return `${title} — ${correct}/${results.length}\n${squares}`;
 }
 
 function pickDailyQuestions(pool: TriviaQuestion[], spreadAcrossCategories: boolean): TriviaQuestion[] {
@@ -71,6 +81,8 @@ export default function DailyChallenge({
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
   const [sessionXP, setSessionXP] = useState(0);
+  const [sessionResults, setSessionResults] = useState<boolean[]>([]);
+  const [copied, setCopied] = useState(false);
   const syncedRef = useRef(false);
 
   useEffect(() => {
@@ -83,6 +95,7 @@ export default function DailyChallenge({
       if (todayData?.completed) {
         setPhase("already");
         setSessionCorrect(todayData.correct);
+        setSessionResults(todayData.results ?? []);
         return;
       }
     } catch {}
@@ -105,6 +118,8 @@ export default function DailyChallenge({
     const q = questions[currentIndex];
     const correct = selectedOption === q.answer;
     const newCorrect = sessionCorrect + (correct ? 1 : 0);
+    const newResults = [...sessionResults, correct];
+    setSessionResults(newResults);
     const xp = XP_BY_DIFFICULTY[q.difficulty];
     setSessionXP((prev) => prev + (correct ? xp.correct : xp.wrong));
     setSessionBreakdown((prev) => {
@@ -125,6 +140,7 @@ export default function DailyChallenge({
           questionIds: questions.map((q) => q.id),
           completed: true,
           correct: newCorrect,
+          results: newResults,
         });
         if (history.length > 30) history.splice(0, history.length - 30);
         localStorage.setItem(storageKey, JSON.stringify(history));
@@ -165,6 +181,27 @@ export default function DailyChallenge({
           </h1>
           <p className="text-3xl font-bold">{sessionCorrect}/5</p>
           {!isAlready && <p className={`text-sm ${palette.mutedText}`}>{accuracy}% Accuracy</p>}
+          {sessionResults.length > 0 && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-2xl tracking-widest" aria-hidden>
+                {sessionResults.map((r) => (r ? "🟩" : "⬜")).join("")}
+              </p>
+              <button
+                onClick={() => {
+                  navigator.clipboard
+                    .writeText(buildShareText(title, sessionResults, sessionCorrect))
+                    .then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    })
+                    .catch(() => {});
+                }}
+                className={`text-xs px-3 py-1.5 rounded-full font-semibold ${palette.secondaryBtn}`}
+              >
+                {copied ? "Copied!" : "Copy Result"}
+              </button>
+            </div>
+          )}
           <p className={`text-xs ${palette.mutedText}`}>Come back tomorrow for a new challenge!</p>
           <div className="flex gap-3 justify-center pt-2">
             <Link href={playHref} className={`py-3 px-6 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}>

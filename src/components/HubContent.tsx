@@ -3,6 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { subjects, SECTION_ORDER, SECTION_META, type Subject, type SubjectSection } from "@/lib/subjects";
+import { SUBJECT_CONTENT_COUNTS } from "@/lib/subject-content-counts";
+
+function ContentCountBadge({ id, t }: { id: string; t: { badgeBg: string; badgeText: string } }) {
+  const c = SUBJECT_CONTENT_COUNTS[id];
+  if (!c) return null;
+  return (
+    <span
+      className="text-[10px] ml-2 px-1.5 py-0.5 rounded-full font-medium"
+      style={{ background: t.badgeBg, color: t.badgeText }}
+    >
+      {c.count} {c.label}
+    </span>
+  );
+}
 
 type ThemeId = "dark" | "light";
 
@@ -182,6 +196,7 @@ function HeroCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; del
         </span>
         <div>
           <span className="font-semibold text-base">{s.name}</span>
+          <ContentCountBadge id={s.id} t={t} />
           <p className="text-xs mt-1" style={{ color: t.muted }}>{s.tagline}</p>
         </div>
       </div>
@@ -229,6 +244,7 @@ function SubjectCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; 
             Building
           </span>
         )}
+        <ContentCountBadge id={s.id} t={t} />
         <p className="text-xs mt-0.5 line-clamp-2" style={{ color: t.muted }}>{s.tagline}</p>
       </div>
       <span className="text-sm shrink-0 opacity-40 group-hover:opacity-90 transition-all duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>

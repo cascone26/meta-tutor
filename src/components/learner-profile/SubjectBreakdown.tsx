@@ -1,5 +1,6 @@
 import type { LearnerProfile } from "@/lib/tutor-core/types";
 import { subjectLabel } from "./subject-label";
+import { SUBJECT_CONTENT_COUNTS } from "@/lib/subject-content-counts";
 
 function relativeTime(iso: string | null): string {
   if (!iso) return "never";
@@ -29,8 +30,18 @@ export default function SubjectBreakdown({ profile }: { profile: LearnerProfile 
                   last active {relativeTime(s.lastActivityAt)}
                   {s.dueCount > 0 && ` · ${s.dueCount} due`}
                 </span>
+                {/* Membrane finding (2026-12-23, khanacademy.org): tie a raw accuracy
+                    % to real content scope instead of leaving it floating with no
+                    reference — "73%" alone says nothing about how much ground that
+                    covers. Real total from the same source the hub badges use, not
+                    a separate hand-typed number. */}
+                {SUBJECT_CONTENT_COUNTS[s.subjectId] && s.sampleSize > 0 && (
+                  <span className="text-xs ml-2" style={{ color: "#6b7694" }}>
+                    · {s.sampleSize} attempt{s.sampleSize === 1 ? "" : "s"} across {SUBJECT_CONTENT_COUNTS[s.subjectId].count} {SUBJECT_CONTENT_COUNTS[s.subjectId].label}
+                  </span>
+                )}
               </div>
-              <span style={{ color: "#e8e6f0" }}>{s.accuracy !== null ? `${Math.round(s.accuracy * 100)}%` : "—"}</span>
+              <span className="tabular-nums" style={{ color: "#e8e6f0" }}>{s.accuracy !== null ? `${Math.round(s.accuracy * 100)}%` : "—"}</span>
             </div>
           ))}
         </div>

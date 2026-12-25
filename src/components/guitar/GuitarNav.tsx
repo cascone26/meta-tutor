@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   BackIcon, HomeIcon, TunerIcon, LessonsIcon, ChordsIcon, PlayAlongIcon, ProgressIcon,
-  MetronomeIcon, FretboardIcon, NoteTrainerIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon,
+  MetronomeIcon, FretboardIcon, NoteTrainerIcon, EarTrainingIcon, MenuIcon, CloseIcon, SunIcon, MoonIcon,
 } from "./GuitarIcons";
 
 const NAV_ITEMS = [
@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: "/guitar/chords", label: "Chord Library", icon: ChordsIcon },
   { href: "/guitar/tuner", label: "Tuner", icon: TunerIcon },
   { href: "/guitar/note-trainer", label: "Note Trainer", icon: NoteTrainerIcon },
+  { href: "/guitar/ear-training", label: "Ear Training", icon: EarTrainingIcon },
   { href: "/guitar/metronome", label: "Metronome", icon: MetronomeIcon },
   { href: "/guitar/play-along", label: "Play-Along", icon: PlayAlongIcon },
   { href: "/guitar/fretboard", label: "Fretboard Map", icon: FretboardIcon },
@@ -26,6 +27,7 @@ const TITLES: Record<string, string> = {
   "/guitar/chords": "Chord Library",
   "/guitar/tuner": "Tuner",
   "/guitar/note-trainer": "Note Trainer",
+  "/guitar/ear-training": "Ear Training",
   "/guitar/metronome": "Metronome",
   "/guitar/play-along": "Play-Along",
   "/guitar/fretboard": "Fretboard Map",

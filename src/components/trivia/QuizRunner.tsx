@@ -37,8 +37,10 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [categoryCounts, setCategoryCounts] = useState<Record<string, { total: number; available: number }>>({});
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
   const syncedRef = useRef(false);
+  const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setCategoryCounts(getCategoryCounts(excludeCategoriesForAll));
@@ -55,15 +57,26 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
     setSessionXP(0);
     setSessionBreakdown({});
     setSelectedOption(null);
+    setRevealed(false);
     setPhase("playing");
     syncedRef.current = false;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizSize, category]);
 
+  // Membrane finding (2026-12-25, kahoot.com): a deliberate ~700ms pause between
+  // picking an answer and seeing whether it was right is most of what makes
+  // Kahoot's reveal moment feel dramatic rather than instant/flat — the pause
+  // itself, not multiplayer or scoring, is the mechanic.
   function handleAnswer(option: string) {
     if (selectedOption) return;
     setSelectedOption(option);
+    setRevealed(false);
+    revealTimerRef.current = setTimeout(() => setRevealed(true), 700);
   }
+
+  useEffect(() => {
+    return () => { if (revealTimerRef.current) clearTimeout(revealTimerRef.current); };
+  }, []);
 
   function handleNext() {
     if (!selectedOption || currentIndex >= questions.length) return;
@@ -87,6 +100,7 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
     } else {
       setCurrentIndex((prev) => prev + 1);
       setSelectedOption(null);
+      setRevealed(false);
     }
   }
 
@@ -200,10 +214,13 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
               {q.options.map((option) => {
                 const isSelected = selectedOption === option;
                 const isCorrect = option === q.answer;
-                const showResult = selectedOption !== null;
+                const pending = selectedOption !== null && !revealed;
+                const showResult = selectedOption !== null && revealed;
 
                 let cls = `${palette.optionBg} ${palette.optionBorder}`;
-                if (showResult) {
+                if (pending && isSelected) {
+                  cls = `${palette.optionBg} ${palette.optionBorder} ring-2 ring-offset-0 opacity-90`;
+                } else if (showResult) {
                   if (isCorrect) cls = `${palette.optionCorrectBg} border ${palette.optionCorrectBorder}`;
                   else if (isSelected && !isCorrect) cls = `${palette.optionWrongBg} border ${palette.optionWrongBorder}`;
                 }
@@ -214,6 +231,7 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
                     onClick={() => handleAnswer(option)}
                     disabled={selectedOption !== null}
                     className={`w-full p-4 rounded-xl text-left transition-all font-medium disabled:cursor-default ${cls}`}
+                    style={showResult && isCorrect ? { animation: "correctPop 0.4s ease-out" } : undefined}
                   >
                     {option}
                   </button>
@@ -221,13 +239,22 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
               })}
             </div>
 
-            {selectedOption && (
+            {revealed && (
+              <p
+                className="text-sm font-semibold mb-3"
+                style={{ color: selectedOption === q.answer ? "#4ade80" : "#f87171" }}
+              >
+                {selectedOption === q.answer ? "✓ Correct!" : "Not quite"}
+              </p>
+            )}
+
+            {revealed && (
               <div className={`rounded-xl p-4 mb-6 ${palette.cardBg} ${palette.cardBorder}`}>
                 <p className={`text-sm ${palette.mutedText}`}>{q.explanation}</p>
               </div>
             )}
 
-            {selectedOption && (
+            {revealed && (
               <button
                 onClick={handleNext}
                 className={`w-full py-3 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}

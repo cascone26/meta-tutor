@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { getDailyStatus } from "@/lib/trivia-daily-status";
 
 const PACKS = [
   {
@@ -11,6 +13,7 @@ const PACKS = [
     icon: "🪄",
     accent: "#d4af37",
     accentDark: "#e8c97a",
+    dailyKey: "mt_trivia_daily_hp",
   },
   {
     id: "fantastic-beasts",
@@ -20,6 +23,7 @@ const PACKS = [
     icon: "🧳",
     accent: "#0d9488",
     accentDark: "#2dd4bf",
+    dailyKey: "mt_trivia_daily_fb",
   },
   {
     id: "cursed-child",
@@ -29,6 +33,7 @@ const PACKS = [
     icon: "⏳",
     accent: "#6366f1",
     accentDark: "#a5b4fc",
+    dailyKey: "mt_trivia_daily_cc",
   },
   {
     id: "hp-behind-scenes",
@@ -38,6 +43,7 @@ const PACKS = [
     icon: "🎬",
     accent: "#64748b",
     accentDark: "#cbd5e1",
+    dailyKey: "mt_trivia_daily_bts",
   },
   {
     id: "jk-rowling",
@@ -47,10 +53,19 @@ const PACKS = [
     icon: "🖋️",
     accent: "#15803d",
     accentDark: "#4ade80",
+    dailyKey: "mt_trivia_daily_jkr",
   },
 ];
 
 export default function WizardingWorldIndex() {
+  const [dailyDone, setDailyDone] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const done: Record<string, boolean> = {};
+    PACKS.forEach((p) => { done[p.id] = getDailyStatus(p.dailyKey).completed; });
+    setDailyDone(done);
+  }, []);
+
   return (
     <div
       className="min-h-screen text-amber-50 font-[family-name:var(--font-hp)]"
@@ -88,7 +103,18 @@ export default function WizardingWorldIndex() {
               <div className="flex items-center gap-4">
                 <span className="text-3xl shrink-0">{pack.icon}</span>
                 <div>
-                  <span className="font-semibold text-lg">{pack.name}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-lg">{pack.name}</span>
+                    <span
+                      className="text-[10px] font-semibold uppercase tracking-wider rounded-full px-2 py-0.5"
+                      style={{
+                        background: dailyDone[pack.id] ? `${pack.accent}33` : "rgba(255,255,255,0.06)",
+                        color: dailyDone[pack.id] ? pack.accentDark : "rgba(255,255,255,0.4)",
+                      }}
+                    >
+                      {dailyDone[pack.id] ? "✓ Daily done" : "Daily 5"}
+                    </span>
+                  </div>
                   <p className="text-xs mt-1 max-w-sm" style={{ color: `${pack.accentDark}cc` }}>
                     {pack.tagline}
                   </p>

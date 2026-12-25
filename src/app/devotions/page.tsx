@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { PrayingHandsIcon, CalendarIcon, ScrollIcon, BeadsIcon, OpenBookIcon } from "@/components/devotions/DevotionsIcons";
 import { getTodaySuggestions, TodaySuggestions } from "@/lib/devotions/novena-logic";
 import { getHistory } from "@/lib/devotions/novena-history";
+import { getCurrentStreak, hasAnyHistory, getFreezeStatus } from "@/lib/devotions/streak";
 import { SectionLabel, StatTile, ProgressBar } from "@/components/devotions/DevotionsUI";
 
 const TILES = [
@@ -18,6 +19,9 @@ const TILES = [
 export default function DevotionsHome() {
   const [suggestions, setSuggestions] = useState<TodaySuggestions | null>(null);
   const [stats, setStats] = useState({ completed: 0, answered: 0 });
+  const [streak, setStreak] = useState(0);
+  const [returningUser, setReturningUser] = useState(false);
+  const [freezeAvailable, setFreezeAvailable] = useState(false);
 
   useEffect(() => {
     setSuggestions(getTodaySuggestions());
@@ -26,6 +30,10 @@ export default function DevotionsHome() {
       completed: history.filter((h) => h.outcome === "completed").length,
       answered: history.filter((h) => h.answer).length,
     });
+    const currentStreak = getCurrentStreak();
+    setStreak(currentStreak);
+    setReturningUser(currentStreak === 0 && hasAnyHistory());
+    setFreezeAvailable(getFreezeStatus().available);
   }, []);
 
   const heroFeast = suggestions?.feastsToday[0];
@@ -107,9 +115,26 @@ export default function DevotionsHome() {
       <section>
         <SectionLabel>Your Prayer Life</SectionLabel>
         <div className="flex gap-3">
+          <StatTile value={streak > 0 ? `🔥 ${streak}` : 0} label="Day streak" />
           <StatTile value={stats.completed} label="Novenas completed" />
           <StatTile value={stats.answered} label="Answered prayers" />
         </div>
+        {freezeAvailable && streak > 0 && (
+          <p className="mt-2 text-xs" style={{ color: "var(--d-accent)" }}>
+            🧊 A streak freeze is ready — one missed day won&apos;t break your streak.
+          </p>
+        )}
+        <Link
+          href="/devotions/calendar"
+          className="mt-2 block text-xs"
+          style={{ color: "var(--d-muted)" }}
+        >
+          {streak > 0
+            ? "Keep it going — see what's on the calendar next →"
+            : returningUser
+              ? "Welcome back — your prayers still count. See what's on the calendar →"
+              : "Mark a day complete to start your streak — see what's on the calendar →"}
+        </Link>
       </section>
 
       <section>

@@ -114,6 +114,8 @@ export const subjects: Subject[] = [
     section: "enrichment",
   },
   {
+    // Archived from the hub 2026-12-25, same pattern as Praxis (2026-12-15) — route
+    // + data stay live, just no longer surfaced.
     id: "riemann",
     name: "Riemann Hypothesis",
     tagline: "Zero to real understanding — 12 lessons, self-paced",
@@ -123,6 +125,7 @@ export const subjects: Subject[] = [
     bg: "#141a2e",
     status: "live",
     section: "enrichment",
+    hiddenFromHub: true,
   },
   {
     id: "latin-lab",

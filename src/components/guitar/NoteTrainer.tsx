@@ -7,6 +7,7 @@ import { describeFrequency, NOTE_NAMES } from "@/lib/guitar/notes";
 import { createPitchStabilizer } from "@/lib/guitar/pitch-stabilizer";
 import { logPracticeResult } from "@/lib/guitar/progress";
 import HelpTip from "./HelpTip";
+import PitchLane from "./PitchLane";
 
 const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11];
 const HOLD_MS_TO_PASS = 400;
@@ -23,6 +24,8 @@ export default function NoteTrainer() {
   const pool = naturalsOnly ? NATURAL_PCS : [...Array(12).keys()];
   const [targetPc, setTargetPc] = useState(() => randomPc(pool, null));
   const [detected, setDetected] = useState<{ name: string; octave: number } | null>(null);
+  const [laneCents, setLaneCents] = useState<number | null>(null);
+  const [holdProgress, setHoldProgress] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const holdMsRef = useRef(0);
@@ -53,19 +56,24 @@ export default function NoteTrainer() {
           setDetected({ name: info.name, octave: info.octave });
           const detectedPc = NOTE_NAMES.indexOf(info.name as (typeof NOTE_NAMES)[number]);
           if (detectedPc === targetRef.current) {
+            setLaneCents(info.cents);
             holdMsRef.current += dt;
             if (holdMsRef.current >= HOLD_MS_TO_PASS) {
               setCorrectCount((c) => c + 1);
               setAttempts((a) => a + 1);
               nextTarget();
+              setLaneCents(null);
             }
           } else {
+            setLaneCents(null);
             holdMsRef.current = 0;
           }
         } else {
           setDetected(null);
+          setLaneCents(null);
           holdMsRef.current = 0;
         }
+        setHoldProgress(holdMsRef.current / HOLD_MS_TO_PASS);
       }
       rafRef.current = requestAnimationFrame(loop);
     };
@@ -115,9 +123,10 @@ export default function NoteTrainer() {
           <p className="text-xs mb-2" style={{ color: "var(--g-muted)" }}>Find this note anywhere on the neck</p>
           <div className="g-card p-8 mb-4">
             <div className="text-7xl font-bold mb-3" style={{ color: "var(--g-accent)" }}>{NOTE_NAMES[targetPc]}</div>
-            <div className="text-sm" style={{ color: "var(--g-muted)" }}>
+            <div className="text-sm mb-4" style={{ color: "var(--g-muted)" }}>
               {detected ? `hearing ${detected.name}${detected.octave}` : "listening…"}
             </div>
+            <PitchLane cents={laneCents} holdProgress={holdProgress} />
           </div>
           <p className="text-sm mb-4" style={{ color: "var(--g-text)" }}>Score: {correctCount} / {attempts}</p>
           <button onClick={stop} className="g-btn-ghost">Stop</button>

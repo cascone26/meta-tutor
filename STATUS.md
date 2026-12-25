@@ -1,5 +1,46 @@
 # Meta Tutor — Status
 
+## (Jacob, via Claude) Massive membrane sweep → 16 built features across Guitar/RCA/Latin Lab/Devotions/Trivia (2026-12-25)
+Ran a 54-target Membrane research sweep (`~/Desktop/active/filament-floor/membrane-runs/2026-12-25-massive-sweep/`)
+across real competitor apps — Yousician/JustinGuitar/Fender Play/GuitarTuna/Chordify (Guitar), Google
+Classroom/ClassDojo/Brisk/Common Curriculum (RCA), LingQ/Readlang/Clozemaster/Anki (Latin Lab),
+Hallow/Headspace/Duolingo/Insight Timer (Devotions), Sporcle/Kahoot/QuizUp/NYT Mini (Trivia), plus
+cross-cutting design references (Linear/Stripe/Apple Fitness/Notion). Each target produced a `-digest.md`
++ `-findings.md`. From those, built 16 scoped features, each tsc-checked and screenshot-verified live
+against the real dev server before committing:
+
+- **Guitar**: tuner lock-in chime (GuitarTuna), curriculum belt tiers + exit criteria (JustinGuitar),
+  Play-Along chord-timeline strip (Chordify), new Ear Training interval drill (musictheory.net/Teoria)
+- **RCA**: pacing catch-up helper on the whiteboard-cram cards (Common Curriculum), clarifying-question
+  gate on the lesson-prep chat system prompt (Brisk)
+- **Latin Lab**: inline tap-to-gloss on vocab words in the reader (LingQ/Readlang), new cloze-deletion
+  drill type (Clozemaster)
+- **Devotions**: soft-recovery streak messaging (Headspace), streak unified across novenas/chaplets/Lectio
+  instead of just novena day-marking (Insight Timer), a streak-freeze mechanic (Duolingo)
+- **Trivia**: shareable colored-grid Daily 5 result (NYT Mini/Connections), per-category rank/title system
+  (QuizUp), Kahoot-style answer-reveal pacing in QuizRunner
+- **Cross-cutting**: `tabular-nums` on numeric stat displays across Trivia Stats/RCA Progress/Guitar
+  Progress/Learner Profile (Stripe Dashboard deep pass)
+
+Deliberately skipped (flagged, not built): RCA two-stage grading (RCA's real grading tool is a simple
+checklist, not a gradebook — the finding didn't fit), Blooket/Gimkit-style live quiz game (no live-game
+infra exists, too large a new subsystem), full SM-2→FSRS consolidation across Trivia/Veritas (Latin Lab
+already uses real FSRS since 2026-08-30; migrating the others off SM-2 was a deliberate prior "left alone
+on purpose" decision — real risk to existing review schedules, needs its own dedicated pass), new
+drag/sequence/picture-click quiz formats (each is its own interaction engine), and a shared cross-subject
+"rings" widget (ambitious new component, flagged as a future idea).
+
+Also archived Riemann Hypothesis from the hub (same `hiddenFromHub` pattern as Praxis below).
+
+**Found and flagged, not fixed in this pass**: the Anthropic OAuth token this app's AI calls (rca-chat,
+Latin Lab comprehension generation) run on is currently revoked (`401 OAuth access token has been
+revoked`, confirmed via dev server log) — pre-existing, unrelated to this session's changes, needs
+Jacob's own re-auth.
+
+All 16 commits are on `jacob/membrane-greens-dec2026`, pushed to origin, **not yet merged to main or
+deployed**. Final regression sweep: 29 pages (every touched page + its siblings) loaded clean with zero
+console errors on the real dev server.
+
 ## (Jacob) Archived Praxis from the hub, retired the Priority section (2026-12-15)
 Jacob passed all 4 Praxis subtests on the first attempt (unofficial scores: Reading 163, Math/Social
 Studies/Science all 190+) and said to archive the Praxis infra — "it was good infrastructure but done

@@ -3,7 +3,12 @@
 // next-step beats a skill-graph UI to navigate.
 export type PracticeType = "read" | "tuning" | "chord-drill" | "transition" | "strum" | "play-along";
 
-export type Module = { id: string; title: string; description: string };
+// Membrane finding (2026-12-25, justinguitar.com): a belt-style tier name + explicit
+// "what you should be able to do before moving on" checkpoint per module gives a
+// learner a real sense of mastery between stages — this app deliberately keeps lessons
+// in one linear unlocked chain (no skill-graph), so these are visibility/checkpoint
+// text, not a hard gate; the existing lesson-by-lesson unlock already enforces order.
+export type Module = { id: string; title: string; description: string; belt: string; beltColor: string; exitCriteria: string[] };
 
 export type Lesson = {
   id: string;
@@ -21,12 +26,36 @@ export type Lesson = {
 };
 
 export const MODULES: Module[] = [
-  { id: "fundamentals", title: "Fundamentals", description: "Holding the guitar, tuning, reading chord diagrams." },
-  { id: "open-chords", title: "Open Chords", description: "The eight chords that unlock most songs ever written." },
-  { id: "seventh-chords", title: "Seventh Chords", description: "Bluesier, jazzier color chords built on the open shapes." },
-  { id: "strumming-rhythm", title: "Strumming & Rhythm", description: "Timing and strum patterns — where most beginners actually get stuck." },
-  { id: "barre-power", title: "Barre & Power Chords", description: "Moveable shapes — the first real jump in difficulty." },
-  { id: "songs", title: "Play-Along Songs", description: "Put it together over a metronome and a real chord progression." },
+  {
+    id: "fundamentals", title: "Fundamentals", description: "Holding the guitar, tuning, reading chord diagrams.",
+    belt: "White Belt", beltColor: "#8a8578",
+    exitCriteria: ["Can tune all 6 strings using the Tuner without help", "Can read a chord diagram and name its strings/frets", "Em rings clean on all 6 strings"],
+  },
+  {
+    id: "open-chords", title: "Open Chords", description: "The eight chords that unlock most songs ever written.",
+    belt: "Yellow Belt", beltColor: "#d4af37",
+    exitCriteria: ["All 8 open chords (Em, Am, E, A, D, Dm, G, C) ring clean individually", "Can switch G-C-D-Em in a loop without stopping to look"],
+  },
+  {
+    id: "seventh-chords", title: "Seventh Chords", description: "Bluesier, jazzier color chords built on the open shapes.",
+    belt: "Orange Belt", beltColor: "#d9822b",
+    exitCriteria: ["All 6 seventh-chord shapes (E7/A7/D7/G7/C7/B7) ring clean", "Can hear the difference a 7th makes against the major chord"],
+  },
+  {
+    id: "strumming-rhythm", title: "Strumming & Rhythm", description: "Timing and strum patterns — where most beginners actually get stuck.",
+    belt: "Green Belt", beltColor: "#4caf50",
+    exitCriteria: ["Can hold a steady down-strum at 70+ BPM for a full minute", "Can play D-DU-UDU cleanly over a held chord at 90 BPM"],
+  },
+  {
+    id: "barre-power", title: "Barre & Power Chords", description: "Moveable shapes — the first real jump in difficulty.",
+    belt: "Blue Belt", beltColor: "#3f7ea6",
+    exitCriteria: ["E5/A5 power chords ring clean with unused strings muted", "F barre chord gets at least the top 2 strings ringing clean"],
+  },
+  {
+    id: "songs", title: "Play-Along Songs", description: "Put it together over a metronome and a real chord progression.",
+    belt: "Black Belt", beltColor: "#2b2b2b",
+    exitCriteria: ["Can follow a 12-bar blues without losing the beat", "Can hold a steady 3/4 feel through a full waltz progression"],
+  },
 ];
 
 const JUSTINGUITAR = { label: "JustinGuitar", url: "https://www.justinguitar.com" };

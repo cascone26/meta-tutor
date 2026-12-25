@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getLectioForToday, LectioReading } from "@/lib/devotions-content/lectio";
+import { recordActivityToday } from "@/lib/devotions/streak";
 
 const STEPS: { key: keyof Pick<LectioReading, "lectio" | "meditatio" | "oratio" | "contemplatio">; label: string; latin: string }[] = [
   { key: "lectio", label: "Read", latin: "Lectio" },
@@ -13,10 +14,16 @@ const STEPS: { key: keyof Pick<LectioReading, "lectio" | "meditatio" | "oratio" 
 export default function LectioPage() {
   const [reading, setReading] = useState<LectioReading | null>(null);
   const [step, setStep] = useState(0);
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     setReading(getLectioForToday());
   }, []);
+
+  function markComplete() {
+    recordActivityToday();
+    setCompleted(true);
+  }
 
   if (!reading) return null;
 
@@ -79,13 +86,19 @@ export default function LectioPage() {
         >
           ← Previous
         </button>
-        <button
-          onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
-          disabled={step === STEPS.length - 1}
-          className="d-btn disabled:opacity-30"
-        >
-          Next →
-        </button>
+        {step === STEPS.length - 1 ? (
+          <button onClick={markComplete} disabled={completed} className="d-btn disabled:opacity-60">
+            {completed ? "Logged for today ✓" : "Mark complete"}
+          </button>
+        ) : (
+          <button
+            onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+            disabled={step === STEPS.length - 1}
+            className="d-btn disabled:opacity-30"
+          >
+            Next →
+          </button>
+        )}
       </div>
     </div>
   );
