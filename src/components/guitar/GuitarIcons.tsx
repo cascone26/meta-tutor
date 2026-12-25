@@ -69,3 +69,6 @@ export const SpeakerIcon = ({ size = 16, className }: IconProps) => (
 export const HelpIcon = ({ size = 18, className }: IconProps) => (
   <svg {...base(size)} className={className}><circle cx="12" cy="12" r="9" /><path d="M9.3 9.3a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1 .8-1 1.6v.4" /><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none" /></svg>
 );
+export const EarTrainingIcon = ({ size = 20, className }: IconProps) => (
+  <svg {...base(size)} className={className}><path d="M8 17c-2.5-1.5-4-4-4-6.5A6.5 6.5 0 0 1 17 9c0 2-1 2.5-1 4.5a2.5 2.5 0 0 1-5 0" /><path d="M16.5 8.5a3 3 0 0 0-3-3" /></svg>
+);

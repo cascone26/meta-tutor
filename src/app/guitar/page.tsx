@@ -7,7 +7,7 @@ import { getCompletedLessons, getXpStats, getStreak } from "@/lib/guitar/progres
 import { dailyChallenge } from "@/lib/guitar/daily";
 import {
   TunerIcon, LessonsIcon, ChordsIcon, PlayAlongIcon, ProgressIcon, MetronomeIcon,
-  FretboardIcon, NoteTrainerIcon, DailyIcon, FlameIcon,
+  FretboardIcon, NoteTrainerIcon, EarTrainingIcon, DailyIcon, FlameIcon,
 } from "@/components/guitar/GuitarIcons";
 
 const TILES = [
@@ -15,6 +15,7 @@ const TILES = [
   { href: "/guitar/chords", title: "Chord Library", desc: "Every shape, live mic practice + shuffle quiz.", icon: ChordsIcon },
   { href: "/guitar/tuner", title: "Tuner", desc: "Live pitch detection — get in tune before you play.", icon: TunerIcon },
   { href: "/guitar/note-trainer", title: "Note Trainer", desc: "Find notes on the fretboard by ear.", icon: NoteTrainerIcon },
+  { href: "/guitar/ear-training", title: "Ear Training", desc: "Name the interval between two notes.", icon: EarTrainingIcon },
   { href: "/guitar/metronome", title: "Metronome", desc: "Tap tempo, adjustable time signature.", icon: MetronomeIcon },
   { href: "/guitar/play-along", title: "Play-Along", desc: "Metronome + chord charts for real songs.", icon: PlayAlongIcon },
   { href: "/guitar/fretboard", title: "Fretboard Map", desc: "Every note, every string, frets 0–12.", icon: FretboardIcon },

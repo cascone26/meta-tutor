@@ -24,6 +24,35 @@ export function playReferenceTone(frequency: number, durationSec = 1.3) {
   osc.onended = () => ctx.close().catch(() => {});
 }
 
+// Membrane finding (2026-12-25, musictheory.net/teoria.com): ear-training drills
+// (interval ID, chord ID) play a short sequence of notes, not a single sustained
+// tone — reuses the same oscillator envelope as playReferenceTone, chained in time.
+export function playNoteSequence(frequencies: number[], gapSec = 0.55, noteDurSec = 0.5) {
+  if (typeof window === "undefined") return;
+  const AudioCtxCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  const ctx = new AudioCtxCtor();
+  const now = ctx.currentTime;
+
+  frequencies.forEach((freq, i) => {
+    const t0 = now + i * gapSec;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.03);
+    gain.gain.setValueAtTime(0.28, t0 + noteDurSec - 0.15);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + noteDurSec);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + noteDurSec + 0.05);
+  });
+
+  const totalSec = (frequencies.length - 1) * gapSec + noteDurSec + 0.1;
+  setTimeout(() => ctx.close().catch(() => {}), totalSec * 1000);
+}
+
 // Membrane finding (2026-12-25, guitartuna.app): a short confirmation chime on the
 // moment a string locks in-tune reinforces the visual/numeric feedback with an
 // audio cue — distinct from playReferenceTone (a sustained pitch for ear practice),
