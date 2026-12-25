@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { latinUnits, latinUnitsRoadmap, getLatinUnit } from "@/lib/latin-lab/units";
 import UnitReader from "@/components/latin-lab/UnitReader";
 import ComprehensionCheck from "@/components/latin-lab/ComprehensionCheck";
+import ClozeDrill from "@/components/latin-lab/ClozeDrill";
 import VocabReview from "@/components/latin-lab/VocabReview";
 import ProgressPanel from "@/components/latin-lab/ProgressPanel";
 import ProficiencyTimeline from "@/components/latin-lab/ProficiencyTimeline";
@@ -22,12 +23,13 @@ import {
 } from "@/lib/rca-content/latin-core";
 import { fuzzyIncludes } from "@/lib/fuzzy-search";
 
-type View = "home" | "read" | "check" | "review" | "progress" | "timeline" | "grammar" | "vocab";
+type View = "home" | "read" | "check" | "cloze" | "review" | "progress" | "timeline" | "grammar" | "vocab";
 type Section = "unit" | "reference" | "practice";
 
 const SECTION_OF: Record<Exclude<View, "home">, Section> = {
   read: "unit",
   check: "unit",
+  cloze: "unit",
   grammar: "reference",
   vocab: "reference",
   review: "practice",
@@ -35,7 +37,7 @@ const SECTION_OF: Record<Exclude<View, "home">, Section> = {
   timeline: "practice",
 };
 const SECTION_VIEWS: Record<Section, View[]> = {
-  unit: ["read", "check"],
+  unit: ["read", "check", "cloze"],
   reference: ["grammar", "vocab"],
   practice: ["review", "progress", "timeline"],
 };
@@ -44,6 +46,7 @@ const VIEW_LABEL: Record<View, string> = {
   home: "Latin Lab",
   read: "Read",
   check: "Comprehension",
+  cloze: "Cloze Drill",
   review: "Vocab review",
   progress: "Progress",
   timeline: "Timeline",
@@ -255,6 +258,7 @@ export default function LatinLabPage() {
 
           {view === "read" && <UnitReader unit={unit} onStartCheck={() => setView("check")} />}
           {view === "check" && <ComprehensionCheck unit={unit} onDone={() => setView("read")} />}
+          {view === "cloze" && <ClozeDrill unit={unit} onDone={() => setView("read")} />}
           {view === "review" && <VocabReview onDone={() => setView("progress")} />}
           {view === "progress" && <ProgressPanel />}
           {view === "timeline" && <ProficiencyTimeline />}
