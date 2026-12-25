@@ -29,6 +29,14 @@ export default function PacedLesson({ classId, content, weekday, date }: { class
   const lesson = content.lessons.find((l) => l.n === n);
   const stale = !isPacingCurrent(content.totalWeeks ?? total);
   const watch = getTeacherWatchFor(classId, n);
+  // Membrane finding (2026-12-25, commoncurriculum.com): the existing "Correct it"
+  // control already fixes the pointer when it's wrong, but a teacher who's
+  // genuinely behind calendar pace still has to notice that on their own. A
+  // meaningfully negative offset (not just a 1-lesson rounding fudge) surfaces a
+  // concrete catch-up number instead of staying silent about it.
+  const currentOffset = offsets[classId] ?? 0;
+  const lessonsBehind = currentOffset < 0 ? -currentOffset : 0;
+  const showCatchUp = !stale && lessonsBehind >= 2;
 
   // Previously, fixing a wrong lesson estimate meant leaving this card and
   // opening the class's own detail page (LessonViewer's "Correct it" control)
@@ -61,6 +69,12 @@ export default function PacedLesson({ classId, content, weekday, date }: { class
       {stale && (
         <p className="text-xs rounded-lg px-2.5 py-1.5 mb-3" style={{ background: "#fbeee0", color: "#8a5a2a" }}>
           Documented pacing has run out — showing the last lesson on file, not necessarily today&apos;s real plan.
+        </p>
+      )}
+      {showCatchUp && (
+        <p className="text-xs rounded-lg px-2.5 py-1.5 mb-3" style={{ background: "#eef3ea", color: "#4a6b3a" }}>
+          {lessonsBehind} lesson{lessonsBehind === 1 ? "" : "s"} behind the calendar pace — covering one extra
+          lesson per class for the next {lessonsBehind} session{lessonsBehind === 1 ? "" : "s"} would catch back up.
         </p>
       )}
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
