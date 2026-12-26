@@ -202,6 +202,27 @@ export default function TriviaUmbrellaPage() {
           ))}
         </div>
 
+        <Link
+          href="/trivia/facts"
+          className="group block rounded-2xl px-5 py-4 mb-3 transition-all hover:-translate-y-0.5"
+          style={{
+            background: "linear-gradient(135deg, rgba(236,72,153,0.18) 0%, rgba(168,85,247,0.10) 100%)",
+            border: "1px solid rgba(236,72,153,0.35)",
+            backdropFilter: "blur(16px)",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl shrink-0">💡</span>
+              <div>
+                <span className="font-semibold text-sm text-fuchsia-50">Fun Facts</span>
+                <p className="text-xs mt-0.5 text-fuchsia-200/60">Something true and surprising — no quiz, just learn</p>
+              </div>
+            </div>
+            <span className="text-lg text-fuchsia-300 transition-transform duration-300 group-hover:translate-x-1">→</span>
+          </div>
+        </Link>
+
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/trivia/review"
