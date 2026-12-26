@@ -294,6 +294,15 @@ function SubjectIcon({ id, size }: { id: string; size: number }) {
       return <svg {...common}><path d="M6 3h9a3 3 0 013 3v15H9a3 3 0 01-3-3V3z" /><path d="M9 21a3 3 0 01-3-3M9 8h6M9 11.5h6" /></svg>;
     case "guitar":
       return <svg {...common}><circle cx="9" cy="16" r="4.5" /><path d="M12.3 12.7L18 4m0 0l2 1-1 2m-1-3l-3.5 5" /></svg>;
+    case "mythology":
+      // Classical column: wide capital + abacus, fluted shaft, wide base.
+      return <svg {...common}><path d="M5 5h14M7 8h10M9 8v9M15 8v9M7 17h10M5 20h14" /></svg>;
+    case "speed-reading":
+      // Open book with motion lines — reading, fast.
+      return <svg {...common}><path d="M12 7.5v11M12 7.5C10.7 6.6 8.5 6 6 6v10.5c2.5 0 4.7.6 6 1.5M12 7.5c1.3-.9 3.5-1.5 6-1.5v10.5c-2.5 0-4.7.6-6 1.5" /><path d="M2 9.5h2.2M2 13h3" /></svg>;
+    case "gcu":
+      // Certificate with an award seal + ribbon — licensure/credential.
+      return <svg {...common}><rect x="3.5" y="3.5" width="12.5" height="14" rx="1.5" /><path d="M6.5 7.5h6.5M6.5 10.5h6.5M6.5 13.5h4" /><circle cx="17" cy="15.5" r="3.2" /><path d="M15.2 18l-.9 3.5 2.7-1.4 2.7 1.4-.9-3.5" /></svg>;
     default:
       return <svg {...common}><circle cx="12" cy="12" r="4" /></svg>;
   }
