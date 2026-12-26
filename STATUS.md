@@ -1,5 +1,31 @@
 # Meta Tutor — Status
 
+## (Jacob, via Claude) Phase-11 expansion: 6 features — Fun Facts, Mormon apologetics, Mythology, GCU, Speed Reading, Chess openings (2026-12-25)
+From Jacob's build queue after the aesthetic/roadmap pass. Six features, all tsc-clean + full `npm run build`
+clean (all 6 routes prerendered static), each own-eyes screenshot-verified, merged via PR #74 and deployed
+live to `tutor.lessondraft.com` (byte-exact: chunk `16hbj95r7wlo3.js` 200s on prod with the opening-trainer
+string; all 6 gated routes 302 → login, correct for the Jacob-only lane).
+
+- **Trivia → Fun Facts** (`/trivia/facts`): 100 verified facts, 10 categories, shuffle feed. Card added to
+  the Trivia hub. Hydration mismatch (render-time `Math.random()` shuffle) fixed with a `mounted` gate —
+  same bug then caught + fixed pre-emptively on the Speed Reading and GCU quizzes.
+- **Veritas → Catholic vs. Mormon** (`/veritas/catholic-vs-mormon`): 10-topic deep-dive mirroring the
+  Lutheran/Gnostic comparatives, real CCC + LDS Gospel Topics citations, charitable framing. Added to
+  stations Deep Dives.
+- **New subject /mythology**: Greek/Norse/Egyptian, 36 entries, browse + filter + expand (enrichment lane).
+- **New subject /gcu**: elementary-ed licensure prep — 8 topics / 32 concepts / 40-question quiz, grounded
+  in real pedagogy (ZPD, Piaget, Bloom, UDL, phonics, CRA, PBIS, IEP/RTI); GCU-internal specifics
+  deliberately not fabricated. Jacob-only (confirmed audience = just him + Claude).
+- **New tool /speed-reading**: RSVP + pacer trainer, WPM/chunk controls, 4 original passages, comprehension
+  quiz gating best-WPM (needs ≥70%), run history.
+- **Chess → /chess/openings**: Chessable-style SRS opening trainer (Leitner boxes, localStorage). Drag or
+  click-to-move; opponent replies auto-play; learner color inferred from name (Defense = Black). Drill logic
+  proven via Node sim (Italian/White + Bogo-Indian/Black `Bb4+` complete at 0 mistakes, wrong move flagged).
+
+Registry: 3 new subjects added to `subjects.ts` + `HUB_SHELL_PREFIXES`; 3 new prefixes in `JACOB_ONLY_PREFIXES`.
+Still open (Jacob's eyes needed): a deeper Trivia aesthetic overhaul — he called Trivia "ugly"; this round
+added the Fun Facts card but a full visual pass is not done.
+
 ## (Jacob, via Claude) Massive membrane sweep → 16 built features across Guitar/RCA/Latin Lab/Devotions/Trivia (2026-12-25)
 Ran a 54-target Membrane research sweep (`~/Desktop/active/filament-floor/membrane-runs/2026-12-25-massive-sweep/`)
 across real competitor apps — Yousician/JustinGuitar/Fender Play/GuitarTuna/Chordify (Guitar), Google
