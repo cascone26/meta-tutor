@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ChessGame from "@/components/chess/ChessGame";
 import ChessTrend from "@/components/chess/ChessTrend";
 import { getSubjectProgress, type QuizResult } from "@/lib/subject-progress";
@@ -45,6 +46,13 @@ export default function ChessPage() {
           the board is yours to customize: themes, piece sets, sound, hints, clocks, and what&apos;s visible
           while you play.
         </p>
+        <Link
+          href="/chess/openings"
+          className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl text-sm font-medium transition-transform hover:-translate-y-0.5"
+          style={{ background: "#182620", border: "1px solid #2d5a3f", color: "#6fae82" }}
+        >
+          ♟️ Opening Trainer — drill mainlines with spaced repetition →
+        </Link>
       </div>
 
       <ChessGame />
