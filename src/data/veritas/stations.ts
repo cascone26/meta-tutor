@@ -47,6 +47,7 @@ export const SECTIONS: Section[] = [
     glyph: "diamond",
     stations: [
       { href: "/veritas/catholic-vs-lutheran", title: "Catholic vs. Lutheran", desc: "Authority, justification, sacraments, the Eucharist — both sides' arguments, Aquinas, and the Catechism", icon: "⚔️", glyph: "chevrons" },
+      { href: "/veritas/catholic-vs-mormon", title: "Catholic vs. Mormon", desc: "The nature of God, revelation, authority, scripture, and exaltation — both sides charitably, with real sources", icon: "🕊️", glyph: "chevrons" },
       { href: "/veritas/church-teaching/homosexuality", title: "Church Teaching: Homosexuality", desc: "CCC 2357-2359, Aquinas, magisterial documents, pastoral care, terminology, and honest objections", icon: "✝️", glyph: "cross" },
       { href: "/veritas/denominations", title: "Denominations", desc: "12 Christian traditions — beliefs, history, and how to engage each one", icon: "🌐", glyph: "venn" },
     ],

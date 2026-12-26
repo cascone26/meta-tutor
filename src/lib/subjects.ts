@@ -149,6 +149,39 @@ export const subjects: Subject[] = [
     status: "live",
     section: "enrichment",
   },
+  {
+    id: "mythology",
+    name: "Mythology",
+    tagline: "Greek, Norse, and Egyptian myth — the gods, the stories, and why they still echo",
+    href: "/mythology",
+    accent: "#9a7bc0",
+    accentDark: "#b89ad8",
+    bg: "#16101f",
+    status: "live",
+    section: "enrichment",
+  },
+  {
+    id: "speed-reading",
+    name: "Speed Reading",
+    tagline: "RSVP + pacer drills with comprehension checks — read faster without losing the thread",
+    href: "/speed-reading",
+    accent: "#5566aa",
+    accentDark: "#8a9bd8",
+    bg: "#0e0f16",
+    status: "live",
+    section: "enrichment",
+  },
+  {
+    id: "gcu",
+    name: "GCU",
+    tagline: "Teacher-licensure program prep — ELM coursework support, exam banks, and progress",
+    href: "/gcu",
+    accent: "#5a3fa6",
+    accentDark: "#9a7ee3",
+    bg: "#120a20",
+    status: "live",
+    section: "enrichment",
+  },
 ];
 
 // Root "/" is the hub landing page now (moved from /hub, which permanently redirects
@@ -157,7 +190,7 @@ export const subjects: Subject[] = [
 // Latin lives inside RCA now (it's his actual RCA class, First Form Latin 6) —
 // /latin permanently redirects there via next.config.ts, kept in the hub-shell
 // prefix list so the redirect still gets the chrome-free treatment mid-flight.
-const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/praxis", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar"];
+const HUB_SHELL_PREFIXES = ["/", "/hub", "/chess", "/devotions", "/latin", "/latin-lab", "/praxis", "/rca", "/riemann", "/trivia", "/learner-profile", "/veritas", "/guitar", "/mythology", "/speed-reading", "/gcu"];
 
 export function isHubShellRoute(pathname: string): boolean {
   return HUB_SHELL_PREFIXES.some((p) => pathname === p || (p !== "/" && pathname.startsWith(p + "/")));
