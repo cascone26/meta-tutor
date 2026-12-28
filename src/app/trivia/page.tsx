@@ -78,13 +78,16 @@ export default function TriviaUmbrellaPage() {
   const [mounted, setMounted] = useState(false);
   const [dailyStatus, setDailyStatus] = useState({ generalDone: false, wizardingDoneCount: 0 });
   const [factIdx, setFactIdx] = useState(0);
-  const resetsIn = hoursUntilMidnight();
+  // Computed after mount only — hoursUntilMidnight() reads the clock, so calling it
+  // during render would mismatch server vs client hydration near an hour boundary.
+  const [resetsIn, setResetsIn] = useState<number | null>(null);
 
   useEffect(() => {
     setDailyStatus({
       generalDone: getDailyStatus(GENERAL_DAILY_KEY).completed,
       wizardingDoneCount: WIZARDING_DAILY_KEYS.filter((k) => getDailyStatus(k).completed).length,
     });
+    setResetsIn(hoursUntilMidnight());
     // Rotate the teaser fact by day so it's stable within a session but fresh daily.
     const dayNum = Math.floor(Date.now() / 86400000);
     setFactIdx(dayNum % FUN_FACTS.length);
@@ -135,9 +138,11 @@ export default function TriviaUmbrellaPage() {
           <Link href="/" className="text-xs text-fuchsia-200/50 hover:text-fuchsia-200/90 transition-colors">
             ← Hub
           </Link>
-          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full text-fuchsia-100/70 bg-white/[0.05] border border-fuchsia-400/15">
-            ↻ Dailies reset in {resetsIn}h
-          </span>
+          {resetsIn !== null && (
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full text-fuchsia-100/70 bg-white/[0.05] border border-fuchsia-400/15">
+              ↻ Dailies reset in {resetsIn}h
+            </span>
+          )}
         </div>
 
         {/* Hero */}
@@ -294,7 +299,7 @@ export default function TriviaUmbrellaPage() {
             return (
               <Link
                 key={cat}
-                href="/trivia/general"
+                href={`/trivia/play?category=${cat}`}
                 className="flex items-center gap-1.5 rounded-full pl-2 pr-3 py-1.5 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5"
                 style={{ background: `${c.color}1f`, border: `1px solid ${c.color}55`, color: "#f5e9f2" }}
               >
