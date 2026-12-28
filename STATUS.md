@@ -1,5 +1,20 @@
 # Meta Tutor — Status
 
+## (Jacob, via Claude) QA hardening pass over the aesthetic work (2026-12-28) — PR #78, deployed
+Rigorous verification pass (own-eyes screenshots + live CDP eval + code re-review). Found and fixed
+real issues, all live on tutor.lessondraft.com:
+- **Pre-existing bug fixed**: quiz setup showed "0 total" for every category (even "all"). Root cause:
+  categoryCounts via useState+useEffect didn't reflect reliably; replaced with synchronous useMemo over
+  the static deterministic bank → now "125 total" (science) / "1500 total" (all), correct from first paint.
+- **Hydration bug fixed** (introduced in the hub redesign): hoursUntilMidnight() ran at render (server vs
+  client clock mismatch); moved to a mount effect, pill gated until computed. Console now clean on all pages.
+- **UX gap fixed**: hub "Explore by category" chips linked to /trivia/general (no filter) — now
+  /trivia/play?category=X; QuizRunner setup header shows the real category label for ?category= entries.
+Verified: tsc + build clean; console clean on trivia hub/facts/gcu/mythology/speed-reading; live totals
+confirmed via CDP eval; desktop layout + Science setup header screenshot-checked. NOT verifiable in-harness:
+a live click-through playthrough (the headless/dev-preview context doesn't fully hydrate interactivity) —
+the results share-grid render was verified separately via seeded state + code review.
+
 ## (Jacob, via Claude) Aesthetic pass — Trivia overhaul + hub icons + polish (2026-12-25/27)
 Addressed Jacob's standing feedback ("Trivia looks ugly", "everything could look and feel better
 overall"), membrane-grounded in the day's design sweep (NYT Games / Kahoot / Sporcle / Trivia Crack /
