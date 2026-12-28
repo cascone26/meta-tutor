@@ -39,6 +39,11 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
+  // Per-question correctness in play order — drives the results share-grid (NYT
+  // Games colored-square finding). Separate from sessionBreakdown, which is keyed
+  // by category and loses the sequence.
+  const [questionResults, setQuestionResults] = useState<boolean[]>([]);
+  const [copied, setCopied] = useState(false);
   const syncedRef = useRef(false);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -56,6 +61,8 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
     setSessionCorrect(0);
     setSessionXP(0);
     setSessionBreakdown({});
+    setQuestionResults([]);
+    setCopied(false);
     setSelectedOption(null);
     setRevealed(false);
     setPhase("playing");
@@ -87,6 +94,7 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
 
     setSessionXP((prev) => prev + (correct ? xp.correct : xp.wrong));
     if (correct) setSessionCorrect((prev) => prev + 1);
+    setQuestionResults((prev) => [...prev, correct]);
     setSessionBreakdown((prev) => {
       const existing = prev[q.category] || { answered: 0, correct: 0 };
       return {
@@ -270,16 +278,54 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
 
   if (phase === "results") {
     const accuracy = Math.round((sessionCorrect / questions.length) * 100);
+    const perfect = sessionCorrect === questions.length && questions.length > 0;
+    const headline = perfect
+      ? "Perfect — flawless run! 🎉"
+      : accuracy >= 80
+        ? "Sharp work."
+        : accuracy >= 50
+          ? "Solid — keep going."
+          : "Every miss is a question you'll own next time.";
+
+    const shareText = `${title} — ${sessionCorrect}/${questions.length}\n${questionResults
+      .map((r) => (r ? "🟩" : "🟥"))
+      .join("")}`;
+
+    const copyResult = () => {
+      try {
+        navigator.clipboard?.writeText(shareText);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+      } catch {
+        /* clipboard unavailable — no-op */
+      }
+    };
 
     return (
       <div className={`min-h-screen flex flex-col justify-center ${palette.pageBg} ${palette.font || ""}`}>
         <div className="max-w-xl mx-auto w-full px-6 text-center space-y-6">
-          <div>
+          <div style={perfect ? { animation: "correctPop 0.5s ease-out" } : undefined}>
             <div className={`text-5xl font-bold mb-2 ${palette.heading}`}>
               {sessionCorrect}/{questions.length}
             </div>
             <div className={`text-sm ${palette.mutedText}`}>{accuracy}% Correct</div>
           </div>
+
+          {/* Per-question result grid — colored dots in play order (NYT share aesthetic) */}
+          {questionResults.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {questionResults.map((r, i) => (
+                <span
+                  key={i}
+                  className="h-3.5 w-3.5 rounded-[4px]"
+                  style={{ background: r ? "#34d399" : "#f87171", opacity: r ? 1 : 0.85 }}
+                  title={r ? "Correct" : "Missed"}
+                />
+              ))}
+            </div>
+          )}
+
+          <p className={`text-sm font-medium ${palette.heading}`}>{headline}</p>
 
           <div className={`rounded-2xl p-5 ${palette.cardBg} ${palette.cardBorder}`}>
             <div className={`text-3xl font-bold ${palette.heading}`}>+{sessionXP} XP</div>
@@ -291,6 +337,12 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
               className={`py-3 px-6 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.primaryBtn}`}
             >
               Play Again
+            </button>
+            <button
+              onClick={copyResult}
+              className={`py-3 px-6 rounded-xl font-bold transition-all hover:-translate-y-0.5 ${palette.secondaryBtn}`}
+            >
+              {copied ? "Copied ✓" : "Share"}
             </button>
             <Link
               href={homeHref}
