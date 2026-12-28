@@ -77,18 +77,18 @@ export default function PackHub({ palette, category, slug, icon, title, tagline,
           </div>
         </div>
 
-        {mounted && (
-          <div className="grid grid-cols-2 gap-3 mb-8">
-            <div className={`rounded-2xl p-4 text-center ${palette.cardBg} ${palette.cardBorder}`}>
-              <p className={`text-2xl font-bold ${palette.heading}`}>{stats.answered}</p>
-              <p className={`text-xs mt-1 ${palette.mutedText}`}>Questions Answered</p>
-            </div>
-            <div className={`rounded-2xl p-4 text-center ${palette.cardBg} ${palette.cardBorder}`}>
-              <p className={`text-2xl font-bold ${palette.heading}`}>{accuracy}%</p>
-              <p className={`text-xs mt-1 ${palette.mutedText}`}>Accuracy</p>
-            </div>
+        {/* Always rendered (skeleton before mount) so the public share pages never
+            flash an empty void while progress loads. */}
+        <div className="grid grid-cols-2 gap-3 mb-8">
+          <div className={`rounded-2xl p-4 text-center ${palette.cardBg} ${palette.cardBorder}`}>
+            <p className={`text-2xl font-bold ${palette.heading}`}>{mounted ? stats.answered : "—"}</p>
+            <p className={`text-xs mt-1 ${palette.mutedText}`}>Questions Answered</p>
           </div>
-        )}
+          <div className={`rounded-2xl p-4 text-center ${palette.cardBg} ${palette.cardBorder}`}>
+            <p className={`text-2xl font-bold ${palette.heading}`}>{mounted ? `${accuracy}%` : "—"}</p>
+            <p className={`text-xs mt-1 ${palette.mutedText}`}>Accuracy</p>
+          </div>
+        </div>
 
         <div className="grid grid-cols-2 gap-3 mb-4">
           <Link
