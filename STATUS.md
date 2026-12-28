@@ -1,5 +1,27 @@
 # Meta Tutor — Status
 
+## (Jacob, via Claude) Aesthetic pass — Trivia overhaul + hub icons + polish (2026-12-25/27)
+Addressed Jacob's standing feedback ("Trivia looks ugly", "everything could look and feel better
+overall"), membrane-grounded in the day's design sweep (NYT Games / Kahoot / Sporcle / Trivia Crack /
+Linear). Every change own-eyes screenshot-verified (renders/) and deployed live to
+tutor.lessondraft.com across 3 batched deploys (PR #75, then #76+#77). Shipped:
+- **Trivia hub (/trivia) rebuilt** (PR #75): killed the dead space with an always-visible streak +
+  answered/rank + accuracy band (clean skeleton pre-auth, not a mount-gated void), 5-dot daily
+  completion grids, a live "Did you know?" Fun Fact teaser (rotates daily), and an "Explore by
+  category" colored chip grid; fixed the washed-out Harry Potter pack card (read as disabled); gradient
+  shimmer hero + "dailies reset in Nh" scarcity pill.
+- **Hub icons** (PR #75): Mythology / Speed Reading / GCU were falling through to the placeholder dot;
+  added matching 24px stroke SVGs (classical column / open book+speed lines / certificate+seal).
+- **Speed Reading bg** (PR #75): flat slate → cohesive indigo/cyan accent gradient.
+- **QuizRunner results** (PR #76): per-question green/red dot grid + Share button (copies 🟩🟥 emoji
+  grid + score) + performance headline + perfect-run pop — applies the NYT share-card finding to the
+  main quiz (was Daily-5-only); fills the previously-sparse results screen.
+- **PackHub** (PR #77): stat cards now always render (skeleton) so the public HP share links never
+  flash an empty void while progress loads.
+Still open (needs Jacob's logged-in eyes / his call): deeper per-subject aesthetic passes on the mature
+faith/teaching subjects if he wants them; live-data look of the new streak/stat band (verified as
+skeleton, populates on login).
+
 ## (Jacob, via Claude) Phase-11 expansion: 6 features — Fun Facts, Mormon apologetics, Mythology, GCU, Speed Reading, Chess openings (2026-12-25)
 From Jacob's build queue after the aesthetic/roadmap pass. Six features, all tsc-clean + full `npm run build`
 clean (all 6 routes prerendered static), each own-eyes screenshot-verified, merged via PR #74 and deployed
