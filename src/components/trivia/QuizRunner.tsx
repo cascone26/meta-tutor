@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -35,7 +35,13 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
   const [phase, setPhase] = useState<"setup" | "playing" | "results">("setup");
   const [quizSize, setQuizSize] = useState(10);
   const [timerSeconds, setTimerSeconds] = useState(0);
-  const [categoryCounts, setCategoryCounts] = useState<Record<string, { total: number; available: number }>>({});
+  // Computed synchronously from the static question bank (deterministic — no Date/random,
+  // so it's hydration-safe and the count is correct from first paint instead of flashing
+  // 0 while a useEffect populates it).
+  const categoryCounts = useMemo(
+    () => getCategoryCounts(excludeCategoriesForAll),
+    [excludeCategoriesForAll]
+  );
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [sessionBreakdown, setSessionBreakdown] = useState<Record<string, { answered: number; correct: number }>>({});
@@ -46,11 +52,6 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
   const [copied, setCopied] = useState(false);
   const syncedRef = useRef(false);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setCategoryCounts(getCategoryCounts(excludeCategoriesForAll));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const startQuiz = useCallback(() => {
     const qs = getRandomQuestions(quizSize, category, [], category === "all" ? excludeCategoriesForAll : []);
@@ -122,7 +123,10 @@ function RunnerContent({ palette, title, homeHref, lockedCategory, excludeCatego
     syncTriviaSession({ quizType: "quiz", breakdown, xpEarned: sessionXP });
   }, [phase, sessionBreakdown, sessionXP]);
 
-  const catLabel = lockedCategory ? TRIVIA_CATEGORIES[lockedCategory as keyof typeof TRIVIA_CATEGORIES] : null;
+  // Show the real category label whenever one is resolved — whether locked by the
+  // pack or passed via ?category= (e.g. from the hub's "Explore by category" chips) —
+  // not only when lockedCategory is set.
+  const catLabel = category !== "all" ? TRIVIA_CATEGORIES[category as keyof typeof TRIVIA_CATEGORIES] : null;
 
   if (phase === "setup") {
     return (
