@@ -25,6 +25,7 @@ const THEMES: Record<ThemeId, {
   cardBg: string; cardBorder: string; badgeBg: string; badgeText: string;
   toggleBg: string; toggleBorder: string; toggleIcon: string;
   orb1: string; orb2: string; orb3: string;
+  cardShadow: string; cardHighlight: string; cardSurface: string;
 }> = {
   dark: {
     pageBg: "radial-gradient(ellipse 120% 80% at 50% -10%, #1c1f2e 0%, #0a0a0d 55%, #060607 100%)",
@@ -34,6 +35,12 @@ const THEMES: Record<ThemeId, {
     badgeBg: "rgba(255,255,255,0.06)", badgeText: "#8a8580",
     toggleBg: "rgba(255,255,255,0.06)", toggleBorder: "rgba(255,255,255,0.12)", toggleIcon: "#e0c07a",
     orb1: "#3f6b4f66", orb2: "#7c6b9a5c", orb3: "#c9a24d44",
+    // Depth tokens — a resting shadow lifts cards off the page; the inset top
+    // highlight gives the glass a lit edge. cardSurface is the neutral glass fill
+    // blended under the per-subject accent tint.
+    cardShadow: "0 6px 28px -10px rgba(0,0,0,0.6)",
+    cardHighlight: "inset 0 1px 0 rgba(255,255,255,0.09)",
+    cardSurface: "rgba(255,255,255,0.045)",
   },
   light: {
     pageBg: "radial-gradient(ellipse 120% 80% at 50% -10%, #eef4fb 0%, #f6f4ee 55%, #fbfaf6 100%)",
@@ -43,6 +50,9 @@ const THEMES: Record<ThemeId, {
     badgeBg: "rgba(30,32,40,0.06)", badgeText: "#6b7280",
     toggleBg: "rgba(30,32,40,0.05)", toggleBorder: "rgba(30,32,40,0.1)", toggleIcon: "#c9843a",
     orb1: "#3f6b4f2e", orb2: "#7c6b9a28", orb3: "#c9a24d2e",
+    cardShadow: "0 8px 24px -10px rgba(40,55,90,0.20)",
+    cardHighlight: "inset 0 1px 0 rgba(255,255,255,0.7)",
+    cardSurface: "rgba(255,255,255,0.78)",
   },
 };
 
@@ -100,9 +110,12 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
       style={{ background: t.pageBg, color: t.text, transition: "background 0.4s ease, color 0.4s ease" }}
     >
       {/* Ambient floating glow orbs — the "movement" layer, purely decorative */}
-      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 420, height: 420, top: "-8%", left: "6%", background: `radial-gradient(circle, ${t.orb1} 0%, transparent 70%)`, filter: "blur(60px)", animation: "floatSlow 14s ease-in-out infinite" }} />
-      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 380, height: 380, bottom: "-6%", right: "8%", background: `radial-gradient(circle, ${t.orb2} 0%, transparent 70%)`, filter: "blur(60px)", animation: "floatSlower 18s ease-in-out infinite" }} />
-      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 320, height: 320, top: "35%", right: "22%", background: `radial-gradient(circle, ${t.orb3} 0%, transparent 70%)`, filter: "blur(70px)", animation: "floatSlow 20s ease-in-out infinite reverse" }} />
+      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 520, height: 520, top: "-10%", left: "2%", background: `radial-gradient(circle, ${t.orb1} 0%, transparent 70%)`, filter: "blur(70px)", animation: "floatSlow 14s ease-in-out infinite" }} />
+      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 460, height: 460, bottom: "-8%", right: "4%", background: `radial-gradient(circle, ${t.orb2} 0%, transparent 70%)`, filter: "blur(70px)", animation: "floatSlower 18s ease-in-out infinite" }} />
+      <div aria-hidden className="pointer-events-none absolute rounded-full" style={{ width: 380, height: 380, top: "38%", right: "18%", background: `radial-gradient(circle, ${t.orb3} 0%, transparent 70%)`, filter: "blur(80px)", animation: "floatSlow 20s ease-in-out infinite reverse" }} />
+      {/* Fine grain overlay — premium texture that keeps the large flat gradients from
+          looking like dead plastic. Inline SVG fractal noise, very low opacity. */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-0" style={{ opacity: theme === "dark" ? 0.05 : 0.03, mixBlendMode: "overlay", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
 
       <button
         onClick={toggleTheme}
@@ -172,35 +185,39 @@ export default function HubContent({ firstName }: { firstName: string | null }) 
 }
 
 function HeroCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; delay: string }) {
+  const restShadow = `${t.cardShadow}, ${t.cardHighlight}`;
+  const hoverShadow = `0 18px 48px -12px ${s.accent}66, ${t.cardHighlight}`;
   return (
     <Link
       href={s.href}
-      className="group relative flex items-center justify-between rounded-2xl px-6 py-5 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
+      className="group relative flex items-center justify-between rounded-2xl px-6 py-6 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
       style={{
-        background: `linear-gradient(135deg, ${s.accent}22 0%, ${t.cardBg} 100%)`,
-        border: `1px solid ${s.accent}55`,
+        background: `linear-gradient(135deg, ${s.accent}2e 0%, ${s.accent}12 38%, ${t.cardSurface} 100%)`,
+        border: `1px solid ${s.accent}66`,
         backdropFilter: "blur(16px)",
         animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
         animationDelay: delay,
-        boxShadow: `0 0 0 rgba(0,0,0,0)`,
+        boxShadow: restShadow,
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.boxShadow = `0 12px 40px -8px ${s.accent}55`)}
-      onMouseLeave={(e) => (e.currentTarget.style.boxShadow = `0 0 0 rgba(0,0,0,0)`)}
+      onMouseEnter={(e) => (e.currentTarget.style.boxShadow = hoverShadow)}
+      onMouseLeave={(e) => (e.currentTarget.style.boxShadow = restShadow)}
     >
-      <div className="flex items-center gap-4">
+      {/* accent wash bleeding from the icon corner — adds depth/light source */}
+      <span aria-hidden className="pointer-events-none absolute -top-10 -left-6 w-40 h-40 rounded-full opacity-60 transition-opacity duration-300 group-hover:opacity-90" style={{ background: `radial-gradient(circle, ${s.accent}40 0%, transparent 70%)`, filter: "blur(24px)" }} />
+      <div className="flex items-center gap-4 relative z-10">
         <span
-          className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-          style={{ background: `${s.accent}26`, color: s.accentDark }}
+          className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+          style={{ background: `linear-gradient(145deg, ${s.accent}3a, ${s.accent}18)`, color: s.accentDark, border: `1px solid ${s.accent}4d`, boxShadow: `0 4px 14px -4px ${s.accent}55` }}
         >
-          <SubjectIcon id={s.id} size={22} />
+          <SubjectIcon id={s.id} size={23} />
         </span>
         <div>
-          <span className="font-semibold text-base">{s.name}</span>
+          <span className="font-semibold text-lg tracking-tight">{s.name}</span>
           <ContentCountBadge id={s.id} t={t} />
-          <p className="text-xs mt-1" style={{ color: t.muted }}>{s.tagline}</p>
+          <p className="text-[13px] mt-1" style={{ color: t.muted }}>{s.tagline}</p>
         </div>
       </div>
-      <span className="text-lg shrink-0 transition-transform duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
+      <span className="text-lg shrink-0 relative z-10 transition-transform duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
         →
       </span>
     </Link>
@@ -208,34 +225,40 @@ function HeroCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; del
 }
 
 function SubjectCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; delay: string }) {
+  // Every card carries its subject's accent (tinted glass fill + accent-lit border)
+  // with a resting shadow + inset highlight, so the grid reads as depth and color,
+  // not a flat monochrome list. Hover deepens the accent and lifts further.
+  const restShadow = `${t.cardShadow}, ${t.cardHighlight}`;
+  const hoverShadow = `0 16px 38px -12px ${s.accent}66, ${t.cardHighlight}`;
   return (
     <Link
       href={s.href}
-      className="group relative flex items-center gap-3.5 rounded-2xl px-4 py-3.5 transition-all duration-300 hover:-translate-y-1"
+      className="group relative flex items-center gap-3.5 rounded-2xl px-4 py-4 transition-all duration-300 hover:-translate-y-1 overflow-hidden"
       style={{
-        background: t.cardBg,
-        border: `1px solid ${t.cardBorder}`,
-        backdropFilter: "blur(12px)",
+        background: `linear-gradient(145deg, ${s.accent}1c 0%, ${s.accent}0a 42%, ${t.cardSurface} 100%)`,
+        border: `1px solid ${s.accent}3a`,
+        backdropFilter: "blur(14px)",
+        boxShadow: restShadow,
         animation: "fadeUpIn 0.6s cubic-bezier(0.16,1,0.3,1) both",
         animationDelay: delay,
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = `${s.accent}88`;
-        e.currentTarget.style.boxShadow = `0 12px 32px -10px ${s.accent}66`;
+        e.currentTarget.style.boxShadow = hoverShadow;
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = t.cardBorder;
-        e.currentTarget.style.boxShadow = "none";
+        e.currentTarget.style.borderColor = `${s.accent}3a`;
+        e.currentTarget.style.boxShadow = restShadow;
       }}
     >
       <span
-        className="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-        style={{ background: `${s.accent}22`, color: s.accentDark }}
+        className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+        style={{ background: `linear-gradient(145deg, ${s.accent}34, ${s.accent}14)`, color: s.accentDark, border: `1px solid ${s.accent}40`, boxShadow: `0 3px 10px -3px ${s.accent}4d` }}
       >
-        <SubjectIcon id={s.id} size={18} />
+        <SubjectIcon id={s.id} size={19} />
       </span>
       <div className="min-w-0 flex-1">
-        <span className="font-medium text-sm">{s.name}</span>
+        <span className="font-semibold text-sm tracking-tight">{s.name}</span>
         {s.status === "building" && (
           <span
             className="text-[10px] ml-2 px-1.5 py-0.5 rounded-full font-medium uppercase tracking-wide"
@@ -247,7 +270,7 @@ function SubjectCard({ s, t, delay }: { s: Subject; t: (typeof THEMES)["dark"]; 
         <ContentCountBadge id={s.id} t={t} />
         <p className="text-xs mt-0.5 line-clamp-2" style={{ color: t.muted }}>{s.tagline}</p>
       </div>
-      <span className="text-sm shrink-0 opacity-40 group-hover:opacity-90 transition-all duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
+      <span className="text-sm shrink-0 opacity-50 group-hover:opacity-100 transition-all duration-300 group-hover:translate-x-1" style={{ color: s.accentDark }}>
         →
       </span>
     </Link>

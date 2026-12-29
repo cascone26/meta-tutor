@@ -61,7 +61,7 @@ export default function GcuPage() {
   }
 
   return (
-    <div style={{ minHeight: "100dvh", background: "#120a20" }}>
+    <div style={{ minHeight: "100dvh", background: "radial-gradient(ellipse 115% 70% at 50% -8%, rgba(154,126,227,0.20), transparent 56%), radial-gradient(ellipse 80% 50% at 92% 108%, rgba(120,90,200,0.14), transparent 60%), linear-gradient(180deg, #140a24 0%, #0b0616 100%)" }}>
       <div className="max-w-2xl mx-auto px-5 py-8">
         <Link href="/" className="inline-block text-xs mb-5" style={{ color: ACCENT }}>← Hub</Link>
         <h1 className="text-2xl font-bold mb-1" style={{ color: "#efe8ff" }}>GCU — Licensure Prep</h1>
@@ -85,7 +85,7 @@ export default function GcuPage() {
             {GCU_TOPICS.map((topic) => {
               const isOpen = expanded === topic.id;
               return (
-                <div key={topic.id} className="rounded-xl overflow-hidden" style={{ background: "#1a1230", border: "1px solid #332a4a" }}>
+                <div key={topic.id} className="rounded-xl overflow-hidden" style={{ background: "linear-gradient(160deg, #221640, #160e28)", border: "1px solid #3a2f55", boxShadow: "0 6px 22px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)" }}>
                   <div role="button" tabIndex={0}
                     onClick={() => setExpanded(isOpen ? null : topic.id)}
                     onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && setExpanded(isOpen ? null : topic.id)}
@@ -127,7 +127,7 @@ export default function GcuPage() {
             <p className="text-xs mb-3" style={{ color: "#9a8bc0" }}>Score: {correct} / {answered}</p>
 
             {q && (
-              <div className="rounded-xl p-5" style={{ background: "#1a1230", border: "1px solid #332a4a" }}>
+              <div className="rounded-xl p-5" style={{ background: "linear-gradient(160deg, #221640, #160e28)", border: "1px solid #3a2f55", boxShadow: "0 6px 22px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)" }}>
                 <p className="text-[10px] uppercase tracking-wide mb-2" style={{ color: ACCENT }}>{q.area}</p>
                 <h2 className="text-base font-semibold mb-4 leading-snug" style={{ color: "#efe8ff" }}>{q.question}</h2>
                 <div className="space-y-2 mb-4">

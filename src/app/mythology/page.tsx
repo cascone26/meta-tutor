@@ -21,7 +21,7 @@ export default function MythologyPage() {
   );
 
   return (
-    <div style={{ minHeight: "100dvh", background: "#16101f" }}>
+    <div style={{ minHeight: "100dvh", background: "radial-gradient(ellipse 115% 70% at 50% -8%, rgba(154,123,192,0.20), transparent 56%), radial-gradient(ellipse 80% 50% at 90% 108%, rgba(201,162,77,0.10), transparent 60%), linear-gradient(180deg, #181022 0%, #0d0815 100%)" }}>
       <div className="max-w-2xl mx-auto px-5 py-8">
         <Link href="/" className="inline-block text-xs mb-5" style={{ color: "#b89ad8" }}>← Hub</Link>
         <h1 className="text-2xl font-bold mb-1" style={{ color: "#f0e6ff" }}>Mythology</h1>
@@ -51,7 +51,7 @@ export default function MythologyPage() {
             const isOpen = expanded === e.id;
             const accent = PANTHEON_ACCENT[e.pantheon];
             return (
-              <div key={e.id} className="rounded-xl overflow-hidden" style={{ background: "#1c1530", border: "1px solid #332a45" }}>
+              <div key={e.id} className="rounded-xl overflow-hidden" style={{ background: "linear-gradient(160deg, #241a3a, #170e26)", border: "1px solid #3a2f52", boxShadow: "0 6px 22px -10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05)" }}>
                 <div
                   role="button"
                   tabIndex={0}

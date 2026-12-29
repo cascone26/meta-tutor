@@ -27,6 +27,8 @@ export default function GuitarLayout({ children }: { children: React.ReactNode }
           --g-danger: #b8503f;
           --g-danger-wash: rgba(184,80,63,0.12);
           --g-shadow: 0 10px 30px -12px rgba(120,80,30,0.25);
+          --g-card-shadow: 0 6px 20px -10px rgba(120,80,30,0.18);
+          --g-card-highlight: inset 0 1px 0 rgba(255,255,255,0.6);
           background: radial-gradient(ellipse 130% 60% at 50% -10%, var(--g-bg2) 0%, var(--g-bg) 65%);
           color: var(--g-text);
         }
@@ -47,6 +49,8 @@ export default function GuitarLayout({ children }: { children: React.ReactNode }
           --g-danger: #d97a68;
           --g-danger-wash: rgba(217,122,104,0.16);
           --g-shadow: 0 10px 30px -12px rgba(0,0,0,0.5);
+          --g-card-shadow: 0 6px 22px -10px rgba(0,0,0,0.55);
+          --g-card-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
         }
         .guitar-scope .g-icon-btn {
           display: flex; align-items: center; justify-content: center;
@@ -58,6 +62,12 @@ export default function GuitarLayout({ children }: { children: React.ReactNode }
           background: var(--g-surface);
           border: 1px solid var(--g-border);
           border-radius: 1rem;
+          box-shadow: var(--g-card-shadow), var(--g-card-highlight);
+          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .guitar-scope a.g-card:hover {
+          box-shadow: 0 16px 36px -12px var(--g-accent-wash), var(--g-card-highlight);
+          border-color: var(--g-accent);
         }
         .guitar-scope .g-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
