@@ -24,6 +24,8 @@ export default function DevotionsLayout({ children }: { children: React.ReactNod
           --d-success: #7fae6f;
           --d-success-wash: rgba(127,174,111,0.16);
           --d-shadow: 0 10px 30px -12px rgba(0,0,0,0.55);
+          --d-card-shadow: 0 6px 22px -10px rgba(0,0,0,0.55);
+          --d-card-highlight: inset 0 1px 0 rgba(255,255,255,0.05);
           background: radial-gradient(ellipse 130% 60% at 50% -10%, var(--d-bg2) 0%, var(--d-bg) 65%);
           color: var(--d-text);
         }
@@ -37,6 +39,12 @@ export default function DevotionsLayout({ children }: { children: React.ReactNod
           background: var(--d-surface);
           border: 1px solid var(--d-border);
           border-radius: 1rem;
+          box-shadow: var(--d-card-shadow), var(--d-card-highlight);
+          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .devotions-scope a.d-card:hover {
+          box-shadow: 0 16px 36px -12px var(--d-accent-wash), var(--d-card-highlight);
+          border-color: var(--d-accent);
         }
         .devotions-scope .d-btn {
           display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;

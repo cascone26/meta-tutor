@@ -177,12 +177,12 @@ export default function LatinLabPage() {
           onChange={(e) => setTopSearch(e.target.value)}
           placeholder="Search anything — a declension, a vocab word, a unit topic…"
           className="w-full rounded-lg px-3 py-2.5 text-sm"
-          style={{ background: "#241b14", border: "1px solid #3a2d1f", color: "#f0e6d8" }}
+          style={{ background: "#241b14", border: "1px solid #3a2d1f", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)", color: "#f0e6d8" }}
         />
         {hits.length > 0 && (
           <div
             className="absolute left-0 right-0 top-full mt-1 z-20 rounded-lg overflow-hidden"
-            style={{ background: "#1f1712", border: "1px solid #3a2d1f" }}
+            style={{ background: "#1f1712", border: "1px solid #3a2d1f", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)" }}
           >
             {hits.map((h, i) => (
               <button
@@ -321,7 +321,7 @@ function HomeDashboard({
         <button
           onClick={onContinue}
           className="w-full text-left rounded-xl p-4 flex items-center justify-between gap-3"
-          style={{ background: "#241b14", border: "1px solid #3a2d1f" }}
+          style={{ background: "#241b14", border: "1px solid #3a2d1f", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)" }}
         >
           <div className="min-w-0">
             <p className="text-xs mb-1" style={{ color: "#7a6852" }}>Unit {u.order} · {u.latinTitle}</p>
@@ -343,7 +343,7 @@ function HomeDashboard({
               key={unit.id}
               onClick={() => onPickUnit(unit.id)}
               className="w-full text-left rounded-lg px-3 py-2.5 flex items-center gap-3"
-              style={{ background: "#1f1712", border: "1px solid #2e2419" }}
+              style={{ background: "#1f1712", border: "1px solid #2e2419", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)" }}
             >
               <span
                 className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold"
@@ -396,7 +396,7 @@ function HomeDashboard({
 
 function StatTile({ value, label, color }: { value: string | number; label: string; color: string }) {
   return (
-    <div className="rounded-xl p-3 text-center" style={{ background: "#1f1712", border: "1px solid #2e2419" }}>
+    <div className="rounded-xl p-3 text-center" style={{ background: "#1f1712", border: "1px solid #2e2419", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)" }}>
       <p className="text-xl font-bold" style={{ color }}>{value}</p>
       <p className="text-[11px] mt-0.5" style={{ color: "#7a6852" }}>{label}</p>
     </div>
@@ -405,7 +405,7 @@ function StatTile({ value, label, color }: { value: string | number; label: stri
 
 function DashCard({ title, desc, onClick }: { title: string; desc: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="text-left rounded-xl p-3.5" style={{ background: "#1f1712", border: "1px solid #2e2419" }}>
+    <button onClick={onClick} className="text-left rounded-xl p-3.5" style={{ background: "#1f1712", border: "1px solid #2e2419", boxShadow: "0 5px 18px -9px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)" }}>
       <p className="text-sm font-semibold mb-1" style={{ color: "#f0e6d8" }}>{title}</p>
       <p className="text-xs" style={{ color: "#a08b73" }}>{desc}</p>
     </button>
